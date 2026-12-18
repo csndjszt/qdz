@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>雀登枝 · 庶女养成录</title>
+<style>
+:root{
+  --bg:#f5efe3; --card:#fffdf7; --ink:#46403a; --ink2:#948a78;
+  --line:#e5dac2; --green:#5f8b6c; --green-d:#4c7457;
+  --red:#b0503a; --gold:#a8862d; --pipbg:#e9dfc9;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  background:
+    radial-gradient(1100px 500px at 50% -8%, #fcf8ef 0%, rgba(252,248,239,0) 60%),
+    radial-gradient(800px 420px at 108% 108%, #edf0e2 0%, rgba(237,240,226,0) 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  display:flex;justify-content:center;
+  padding:16px 12px 100px;
+}
+#app{width:100%;max-width:430px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px;margin-bottom:14px;box-shadow:0 3px 10px rgba(96,76,44,.07)}
+.divider{border:none;border-top:1px dashed var(--line);margin:12px 0}
+
+/* ===== 开局 ===== */
+.title-card{text-align:center;padding:28px 16px 22px}
+.title-zh{font-size:34px;letter-spacing:10px;text-indent:10px;color:#3e4a3f;font-weight:700}
+.title-sub{margin-top:8px;color:var(--ink2);font-size:13px;letter-spacing:4px}
+.title-orn{color:var(--gold);font-size:12px;letter-spacing:2px;margin-top:14px}
+.field-row{display:flex;gap:10px;margin-top:10px}
+.field-row input{flex:1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font:inherit;background:#fbf7ec;color:var(--ink);outline:none}
+.field-row input:focus{border-color:var(--green)}
+.btn{border:none;border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+.btn-ghost{background:#f1ead9;color:#6b6250;border:1px solid var(--line)}
+.alloc-head{display:flex;justify-content:space-between;align-items:center}
+.alloc-head .hint{font-size:12px;color:var(--ink2);margin-top:6px}
+.pool-badge{background:#eef2e7;color:var(--green-d);border:1px solid #d5e0cf;
+  border-radius:999px;padding:3px 12px;font-size:13px;white-space:nowrap}
+.pool-badge.done{background:#f6efe0;color:var(--gold);border-color:#e6d9bb}
+.attr-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.attr-row:last-child{border-bottom:none}
+.attr-name{width:52px;font-weight:700;letter-spacing:2px}
+.attr-bar{flex:1;height:8px;background:var(--pipbg);border-radius:99px;overflow:hidden}
+.attr-fill{height:100%;background:var(--green);border-radius:99px;transition:width .25s}
+.attr-val{width:34px;text-align:right;font-weight:700}
+.attr-tier{width:44px;font-size:12px;color:var(--ink2);text-align:right}
+.step{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fbf7ec;
+  font-size:15px;color:#6b6250;cursor:pointer;line-height:1;flex:none}
+.step:active{background:#efe7d4}
+.err{color:var(--red);font-size:12px;margin-top:8px;min-height:16px}
+.btn-primary{width:100%;background:var(--green);color:#fff;padding:13px;font-size:16px;
+  letter-spacing:6px;text-indent:6px;border-radius:12px;margin-bottom:6px}
+.btn-primary:active{background:var(--green-d)}
+
+/* ===== 面板 ===== */
+.pillrow{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:#f4eedd;border:1px solid var(--line);border-radius:999px;
+  padding:4px 12px;font-size:12.5px;color:#6b6250}
+.pill.accent{background:#eef2e7;color:var(--green-d);border-color:#d5e0cf}
+.name-card{padding-top:20px}
+.big-name{font-size:27px;font-weight:700;letter-spacing:5px;
+  color:#3e4a3f;margin-top:12px;line-height:1.3}
+.sub-info{margin-top:9px;color:#6b6250;font-size:13.5px;letter-spacing:1px}
+.gold{color:var(--gold);font-size:16px}
+.stam-line{margin-top:9px;display:flex;align-items:center;gap:5px}
+.stam-num{font-size:12px;color:var(--ink2);margin-left:6px;letter-spacing:1px}
+.pip{width:11px;height:11px;border-radius:50%;background:var(--pipbg);border:1px solid #d8cbae}
+.pip.on{background:var(--green);border-color:var(--green-d)}
+.log-title{font-size:14px;letter-spacing:5px;color:#5c5342;font-weight:700}
+.log{margin-top:6px;max-height:240px;overflow-y:auto}
+.log p{font-size:13.5px;line-height:1.75;margin-top:6px;color:#5f574a}
+.log p .t{color:var(--ink2);font-size:12px;margin-right:4px}
+.log p.good{color:var(--green-d)}
+.log p.bad{color:var(--red)}
+.btn-wide{width:100%;margin-top:12px}
+.bottombar{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:center;
+  padding:12px 12px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, var(--bg) 62%, rgba(245,239,227,0));pointer-events:none}
+.bb-inner{display:flex;gap:8px;width:100%;max-width:430px;pointer-events:auto}
+.btn-bar{flex:1;border:1px solid var(--line);background:rgba(255,253,247,.96);
+  border-radius:12px;padding:13px 4px;font:inherit;font-size:14px;letter-spacing:2px;
+  color:#6b6250;cursor:pointer}
+.btn-bar:active{background:#efe7d4}
+.btn-bar.primary{background:var(--green);color:#fff;border-color:var(--green-d);flex:1.35;letter-spacing:4px}
+.btn-bar.primary:active{background:var(--green-d)}
+.prow{padding:11px 0;border-bottom:1px dashed var(--line)}
+.prow:last-child{border-bottom:none}
+.pname{font-weight:700;font-size:14.5px;letter-spacing:1px}
+.prole{font-size:12px;color:var(--ink2);margin-left:8px;font-weight:400}
+.pdesc{font-size:12.5px;color:#6b6250;line-height:1.75;margin-top:4px}
+.pline{font-size:12px;margin-top:5px;color:#5f574a}
+.giftbtn{margin-top:9px;padding:8px 10px;font-size:13px;width:100%}
+.rline{font-size:13.5px;line-height:1.9;color:#5f574a;margin-top:10px}
+.rline.good{color:var(--green-d)}
+.rline.bad{color:var(--red)}
+.rline.dim{color:var(--ink2);font-size:12.5px}
+.toast{position:fixed;top:16%;left:50%;transform:translateX(-50%) translateY(-8px);
+  background:rgba(43,42,36,.88);color:#f5efe3;font-size:13.5px;letter-spacing:2px;
+  padding:9px 22px;border-radius:999px;opacity:0;transition:all .4s ease;z-index:999;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 演出层 ===== */
+.scname{display:inline-block;background:#f4eedd;border:1px solid var(--line);
+  border-radius:999px;padding:4px 14px;font-size:12.5px;color:#6b6250;letter-spacing:2px}
+.dlg{border:1px solid var(--line);border-radius:12px;background:#fbf7ec;
+  padding:12px 14px;min-height:72px;cursor:pointer}
+.dlg .who{font-size:12px;color:var(--gold);letter-spacing:2px;margin-bottom:4px;min-height:1em}
+.dlg .txt{font-size:14px;line-height:1.9;color:#46403a;min-height:3em}
+.slot-ops{display:flex;gap:8px;margin-top:8px}
+.slot-ops .choice{flex:1;text-align:center;padding:9px 6px;font-size:13px}
+.nar-row{display:flex;align-items:center;gap:8px;margin-top:7px}
+.nar-name{width:74px;font-size:12px;color:#6b6250;letter-spacing:1px;flex:none}
+.nar-bar{flex:1;height:6px;background:var(--pipbg);border-radius:99px;overflow:hidden}
+.nar-bar div{height:100%;border-radius:99px}
+.nar-val{width:28px;text-align:right;font-size:12px;color:var(--ink2);flex:none}
+.mname{letter-spacing:4px;color:var(--ink2);font-size:16px}
+.save-note{text-align:center;font-size:11px;color:var(--ink2);margin-top:10px;letter-spacing:1px}
+.sfx-toggle{position:fixed;right:14px;bottom:86px;z-index:11;border:1px solid var(--line);
+  background:rgba(255,253,247,.92);color:#6b6250;border-radius:999px;padding:7px 14px;
+  font:inherit;font-size:12px;cursor:pointer;box-shadow:0 2px 6px rgba(96,76,44,.14)}
+.sfx-toggle:active{background:#efe7d4}
+.log p.dim{color:var(--ink2);font-size:12px}
+
+/* ===== 弹卡 ===== */
+.overlay{position:fixed;inset:0;background:rgba(40,34,26,.5);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  max-width:430px;width:100%;max-height:84vh;overflow-y:auto;
+  padding:22px 20px;box-shadow:0 12px 32px rgba(30,24,16,.28)}
+.modal h3{font-size:16px;letter-spacing:5px;margin-bottom:6px;color:#3e4a3f;font-weight:700}
+.modal p{font-size:13.5px;line-height:1.95;color:#5f574a;margin-top:10px}
+.modal p.dim{color:var(--ink2);font-size:12px;margin-top:6px}
+.modal em{color:var(--gold);font-style:normal}
+.modal .choices{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.choice{border:1px solid var(--line);background:#fbf7ec;border-radius:12px;
+  padding:12px 14px;text-align:left;font:inherit;font-size:14px;color:var(--ink);
+  cursor:pointer;line-height:1.6}
+.choice:active{background:#efe7d4}
+.choice small{display:block;color:var(--ink2);font-size:12px;margin-top:3px}
+.mystic{color:#8a63b8;font-weight:700;letter-spacing:1px}
+.log p.mystic{color:#8a63b8}
+
+/* ===== 踩地图 ===== */
+.map-tabs{display:flex;gap:8px;margin-top:12px}
+.map-tab{flex:1;border:1px solid var(--line);background:#f4eedd;border-radius:10px;
+  padding:10px;font:inherit;font-size:14px;color:#6b6250;cursor:pointer;letter-spacing:3px}
+.map-tab.on{background:var(--green);color:#fff;border-color:var(--green-d)}
+.place-btn{display:flex;align-items:baseline;gap:8px;width:100%;border:1px solid var(--line);
+  background:#fbf7ec;border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;
+  text-align:left;margin-top:8px}
+.place-btn:active{background:#efe7d4}
+.place-btn b{font-size:14.5px;letter-spacing:2px;flex:none}
+.place-btn span{font-size:12px;color:var(--ink2);flex:1;min-width:0}
+.place-btn .chev{flex:none;color:var(--ink2)}
+@media (min-width:700px){ body{padding-top:44px} }
+
+/* ===== 商店 ===== */
+.shop-row{display:flex;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding:9px 2px}
+.shop-info{flex:1;min-width:0}
+.shop-info b{font-size:14px;letter-spacing:1px}
+.shop-info small{display:block;color:var(--ink2);font-size:11.5px;margin-top:2px;line-height:1.5}
+.shop-buy{flex:none;width:auto;padding:8px 14px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const ATTRS=["容貌","才艺","学识","心机","体魄","威望"];
+const MONTHS=["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","冬月","腊月"];
+const XUNS=["上旬","中旬","下旬"];
+const SURNAMES=["沈","苏","顾","温","陆","宋","许","柳","秦","楚"];
+const GIVENS=["令仪","栖迟","婉宁","云舒","疏影","静姝","采薇","望舒","惠然","清芷","月湄","檀云"];
+/* 地图：只保留点位名字与动作挂载（描述文案待剧情重写） */
+const MAP={
+  "府内":[
+    {n:"前院",sub:[
+      {n:"花园",acts:["gardenWalk"]},
+      {n:"廊亭",acts:["listen"]},
+      {n:"会客厅",lock:["威望",60],lockText:"此处是府中待客议事之所，非寻常女儿家可以随意出入。待你积攒些许声望，方有资格踏入。（需威望≧60）"}
+    ]},
+    {n:"书房",acts:["read","studyHang"]},
+    {n:"厨房",acts:["cookLearn","kitchenHang"]},
+    {n:"后院",sub:[
+      {n:"正房",acts:["zhengfangHang"]},
+      {n:"X明玉住所",acts:["mingyuHang"]},
+      {n:"X明珩住所",acts:["minghengHang"]},
+      {n:"西厢房",acts:["accompany","xixiangHang","rest","groom","selfStudy","sew"]},
+      {n:"下人房",acts:["servantHang","chatServants","askInfo","helpServants","watchDuties"]}
+    ]}
+  ],
+  "府外":[
+    {n:"私塾",acts:["sishuWen","sishuShu","sishuQi"]},
+    {n:"醉仙楼",acts:["feast","tingQu","pinCha","zuiMsg","jieShi"]},
+    {n:"医馆",acts:["clinic","kanZhen","bianYao","medShop","fanYue"]},
+    {n:"当铺",acts:["pawn","dangPawn","dangRedeem","pawnShop","dangMessage"]},
+    {n:"府巷",acts:["xiangWalk","xiangVisit"]},
+    {n:"大街",acts:["streetShop","jieXiaoShi","jieZaShua","jieWen","streetWander"]},
+    {n:"城隍庙",acts:["incense","qiuQian","jieQian","miaoHui","miaoTan"]}
+  ]
+};
+/* ===== 人物数据（只留系统字段，人设文案待重写） ===== */
+const NPCS=[
+  {id:"fu",n:"X敬言",r:"父亲 · 三品大员",age:"四十岁",fav:"fu",hide:["才艺"],pref:"brush",prefHint:"",d:"",
+   stats:{容貌:60,才艺:70,学识:88,心机:82,体魄:55,威望:95}},
+  {id:"liu",n:"柳氏",r:"母亲 · 小娘",age:"二十九岁",fav:"liu",hide:["才艺"],pref:"snack",prefHint:"",d:"",
+   stats:{容貌:72,才艺:60,学识:65,心机:70,体魄:38,威望:20}},
+  {id:"wang",n:"王氏",r:"主母",age:"三十八岁",fav:"wang",hide:["才艺","容貌"],pref:"pou",prefHint:"",d:"",
+   stats:{容貌:80,才艺:55,学识:62,心机:90,体魄:60,威望:88}},
+  {id:"mingyu",n:"X明玉",r:"大小姐",age:"十六岁",fav:"mingyu",hide:[],pref:"pou",prefHint:"",d:"",
+   stats:{容貌:82,才艺:66,学识:60,心机:72,体魄:58,威望:70}},
+  {id:"mingheng",n:"X明珩",r:"大少爷",age:"十七岁",fav:"mingheng",hide:[],pref:"brush",prefHint:"",d:"",
+   stats:{容貌:78,才艺:75,学识:90,心机:64,体魄:66,威望:74}},
+  {id:"shen",n:"沈云清",r:"沈氏公子 · 同窗",age:"十四岁",fav:"shen",hide:[],pref:"brush",prefHint:"（沈公子最惜笔墨字帖。）",d:"",
+   stats:{容貌:80,才艺:74,学识:88,心机:62,体魄:48,威望:58}},
+  {id:"chen",n:"陈长生",r:"军中将领 · 骑射教习",age:"二十岁",fav:"chen",hide:[],pref:"snack",prefHint:"",d:"",
+   stats:{容貌:70,才艺:40,学识:55,心机:60,体魄:88,威望:60}},
+  {id:"zhang",n:"张婆子",r:"厨娘 · 掌灶",age:"四十五岁",fav:"zhang",hide:[],pref:"snack",prefHint:"",d:"",
+   stats:{容貌:30,才艺:72,学识:25,心机:58,体魄:50,威望:35}}
+];
+const LOVER_SLOTS=5;
+/* 情缘名册：她定名后在此填入 {id,ch,n,fav,src}，并同步 NPCS/好感初始化/patchSave */
+const LOVERS=[{id:"shen",n:"沈云清",fav:"shen"}];
+const GIFTS=[
+  {id:"snack",n:"碎点心",price:2,fav:2,d:"点心铺随手买的一包碎点心"},
+  {id:"pou",n:"胭脂水粉",price:5,fav:4,d:"城南新到的胭脂"},
+  {id:"brush",n:"湖笔字帖",price:10,fav:8,d:"一套上好湖笔，配一本字帖"}
+];
+/* ===== 物品数据库 V1.0（雀登枝主要物品.docx 实装）=====
+   字段：n名称 cat分类 price价格 src获取途径 use用途 sell可出售 quest剧情物(禁售禁当) eff给小娘病势变化 sellPrice旧物单独估价 */
+const ITEMS={
+  food_001:{n:"桂花糕",cat:"食品",price:1,src:"大街·点心铺；醉仙楼；特殊剧情",use:"食用、送礼",sell:true,eff:1},
+  food_002:{n:"糖葫芦",cat:"食品",price:1,src:"大街·点心铺；大街随机事件",use:"食用、剧情",sell:true,eff:1},
+  food_003:{n:"时令糕点",cat:"食品",price:3,src:"大街·点心铺；醉仙楼",use:"食用、送礼",sell:true,eff:1},
+  food_004:{n:"点心礼盒",cat:"食品",price:4,src:"大街·点心铺；特殊剧情",use:"赠送人物",sell:true},
+  food_005:{n:"茶叶",cat:"食品",price:2,src:"大街·杂货铺；茶铺；醉仙楼；特殊剧情",use:"送礼",sell:true},
+  food_006:{n:"上等茶叶",cat:"食品",price:8,src:"大街·茶铺；醉仙楼特殊事件",use:"贵重礼物",sell:true},
+  food_007:{n:"香料",cat:"食品",price:3,src:"大街·杂货铺；特殊剧情",use:"烹饪材料",sell:true},
+  food_008:{n:"蜜饯",cat:"食品",price:2,src:"大街·点心铺；特殊剧情",use:"食用、送礼",sell:true,eff:1},
+  food_012:{n:"燕窝",cat:"食品",price:6,src:"人物赠送（旧档遗留）",use:"食用",sell:true,eff:3},
+  life_001:{n:"油纸伞",cat:"日用品",price:3,src:"大街·杂货铺；雨天特殊剧情",use:"雨天使用",sell:true},
+  life_002:{n:"手炉",cat:"日用品",price:5,src:"大街·杂货铺；冬季特殊剧情",use:"冬季剧情",sell:true},
+  life_003:{n:"普通团扇",cat:"日用品",price:4,src:"大街·杂货铺；特殊剧情",use:"装饰、送礼",sell:true},
+  life_004:{n:"精致团扇",cat:"日用品",price:10,src:"大街·饰品铺；当铺；特殊剧情",use:"送礼、收藏",sell:true},
+  cloth_001:{n:"素色襦裙",cat:"衣物",price:8,src:"大街·衣料铺；特殊剧情",use:"日常穿着",sell:true},
+  cloth_002:{n:"时兴襦裙",cat:"衣物",price:15,src:"大街·衣料铺；特殊剧情",use:"日常穿着",sell:true},
+  cloth_003:{n:"精致绣裙",cat:"衣物",price:25,src:"大街·衣料铺；特殊剧情、定制",use:"宴会穿着",sell:true},
+  cloth_004:{n:"华贵衣裙",cat:"衣物",price:40,src:"大街·衣料铺；特殊委托",use:"重要宴会",sell:true},
+  cloth_005:{n:"披风",cat:"衣物",price:12,src:"大街·衣料铺；冬季特殊剧情",use:"冬季穿着",sell:true},
+  cloth_006:{n:"斗篷",cat:"衣物",price:20,src:"大街·衣料铺；特殊剧情",use:"外出、冬季穿着",sell:true},
+  cloth_007:{n:"普通丝线",cat:"女红材料",price:2,src:"大街·杂货铺；府内获得",use:"女红材料",sell:true},
+  cloth_008:{n:"上等丝线",cat:"女红材料",price:5,src:"大街·杂货铺；特殊剧情",use:"精致女红材料",sell:true},
+  cloth_009:{n:"绣帕",cat:"女红",price:3,src:"大街·饰品铺；府内女红制作",use:"送礼、剧情",sell:true},
+  cloth_010:{n:"香囊",cat:"女红",price:5,src:"大街·饰品铺；府内女红制作",use:"送礼",sell:true},
+  cloth_011:{n:"绣花荷包",cat:"女红",price:6,src:"大街·饰品铺；府内女红制作",use:"送礼",sell:true},
+  jewel_001:{n:"普通发簪",cat:"首饰",price:5,src:"大街·饰品铺；当铺",use:"装饰、送礼",sell:true},
+  jewel_002:{n:"银簪",cat:"首饰",price:15,src:"大街·饰品铺；当铺；特殊剧情",use:"装饰、贵重礼物",sell:true},
+  jewel_003:{n:"玉簪",cat:"首饰",price:30,src:"大街·饰品铺；当铺；特殊剧情",use:"贵重礼物",sell:true},
+  jewel_004:{n:"耳坠",cat:"首饰",price:12,src:"大街·饰品铺；当铺",use:"装饰、送礼",sell:true},
+  jewel_005:{n:"玉镯",cat:"首饰",price:20,src:"大街·饰品铺；当铺；特殊剧情",use:"装饰、送礼",sell:true},
+  jewel_006:{n:"珠花",cat:"首饰",price:5,src:"人物赠送（旧档遗留）",use:"装饰",sell:true},
+  book_001:{n:"普通书册",cat:"书籍",price:3,src:"大街·书肆；私塾；特殊剧情",use:"阅读、收藏",sell:true},
+  book_002:{n:"诗集",cat:"书籍",price:5,src:"大街·书肆；私塾；醉仙楼",use:"阅读、送礼",sell:true},
+  book_003:{n:"经史典籍",cat:"书籍",price:8,src:"大街·书肆；私塾；特殊剧情",use:"阅读、收藏",sell:true},
+  book_004:{n:"笔墨纸",cat:"书籍",price:3,src:"大街·书肆；私塾",use:"学习、书信",sell:true},
+  book_005:{n:"上等笔墨",cat:"书籍",price:8,src:"大街·书肆；特殊剧情",use:"书信、送礼",sell:true},
+  book_006:{n:"书画卷轴",cat:"书籍",price:15,src:"大街·书肆；当铺；醉仙楼",use:"收藏、送礼",sell:true},
+  med_001:{n:"陈皮",cat:"药材",price:2,src:"医馆；特殊剧情",use:"药材（须经医师确认）",sell:true},
+  med_002:{n:"山楂",cat:"药材",price:2,src:"医馆；特殊剧情",use:"药材（须经医师确认）",sell:true},
+  med_003:{n:"甘草",cat:"药材",price:3,src:"医馆；特殊剧情",use:"药材（须经医师确认）",sell:true},
+  med_004:{n:"薄荷",cat:"药材",price:3,src:"医馆；特殊剧情",use:"药材（须经医师确认）",sell:true},
+  med_005:{n:"艾草",cat:"药材",price:4,src:"医馆；特殊剧情",use:"药材（须经医师确认）",sell:true},
+  med_006:{n:"常用药包",cat:"药材",price:8,src:"医馆；特殊剧情",use:"日常药品，煎给小娘",sell:true,eff:5},
+  med_007:{n:"调养药包",cat:"药材",price:15,src:"医师开方后购买",use:"特殊剧情",sell:true},
+  med_008:{n:"上等药材",cat:"药材",price:20,src:"医馆；特殊剧情",use:"特殊药方（须医师确认）",sell:true},
+  antique_001:{n:"旧银镯",cat:"旧物",price:8,src:"当铺；特殊剧情",use:"收藏、剧情",sell:true,sellPrice:4},
+  antique_002:{n:"古旧摆件",cat:"旧物",price:15,src:"当铺；特殊剧情",use:"收藏、鉴赏",sell:true,sellPrice:7},
+  antique_003:{n:"旧画卷",cat:"旧物",price:20,src:"当铺；特殊剧情",use:"收藏、剧情",sell:true,sellPrice:9},
+  antique_004:{n:"玉佩",cat:"旧物",price:30,src:"当铺、饰品铺；特殊剧情",use:"贵重礼物",sell:true,sellPrice:15},
+  antique_005:{n:"古董首饰",cat:"旧物",price:50,src:"当铺；特殊剧情",use:"收藏、特殊交易",sell:true,sellPrice:25},
+  antique_006:{n:"名家字画",cat:"旧物",price:80,src:"当铺；特殊剧情",use:"收藏、贵重礼物",sell:true,sellPrice:40},
+  antique_007:{n:"残缺画卷",cat:"旧物",price:8,src:"当铺；特殊剧情",use:"线索、收藏",sell:true,sellPrice:3},
+  antique_008:{n:"旧书册",cat:"旧物",price:5,src:"当铺；特殊剧情",use:"阅读、剧情",sell:true,sellPrice:2},
+  dish_001:{n:"翡翠白玉粥",cat:"食品",price:2,src:"醉仙楼",use:"食用",sell:true,eff:1,d:"青菜豆腐粥，碧叶配雪白豆腐。"},
+  dish_002:{n:"珍珠翡翠汤",cat:"食品",price:3,src:"醉仙楼",use:"食用",sell:true,eff:1,d:"绿豆白菜汤，清汤见底。"},
+  dish_003:{n:"梅花汤饼",cat:"食品",price:3,src:"醉仙楼",use:"食用",sell:true,eff:1,d:"面片压成梅花形，浮于清汤。"},
+  dish_004:{n:"水晶脍",cat:"食品",price:4,src:"醉仙楼",use:"食用",sell:true,eff:1,d:"鱼汤凝冻，晶莹如水晶。"},
+  dish_005:{n:"碧玉千层糕",cat:"食品",price:4,src:"醉仙楼",use:"食用",sell:true,eff:2,d:"绿豆粉层层蒸制。"},
+  dish_006:{n:"雪霞羹",cat:"食品",price:5,src:"醉仙楼",use:"食用",sell:true,eff:2,d:"芙蓉花瓣与嫩豆腐同煮。"},
+  dish_007:{n:"东坡玉糁羹",cat:"食品",price:5,src:"醉仙楼",use:"食用",sell:true,eff:2,d:"芋头磨浆煮粥。"},
+  dish_008:{n:"金齑玉脍",cat:"食品",price:6,src:"醉仙楼",use:"食用",sell:true,eff:2,d:"霜橙切丝拌细切鲈鱼。"},
+  dish_009:{n:"琥珀莲子羹",cat:"食品",price:6,src:"醉仙楼",use:"食用",sell:true,eff:2,d:"冰糖炖莲子，甜糯绵软。"},
+  dish_010:{n:"玛瑙肉",cat:"食品",price:8,src:"醉仙楼",use:"食用",sell:true,eff:3,d:"红烧肉，酥烂入味。"},
+  cook_001:{n:"糊汤底",cat:"食品",price:0,src:"府内厨房（做坏）",use:"给不得小娘",sell:false,eff:0,d:"做坏了的吃食，卖相难看。"},
+  cook_002:{n:"塌糕",cat:"食品",price:0,src:"府内厨房（做坏）",use:"给不得小娘",sell:false,eff:0,d:"蒸糕遇了冷气，塌了。"},
+  cook_003:{n:"焦粥",cat:"食品",price:0,src:"府内厨房（做坏）",use:"给不得小娘",sell:false,eff:0,d:"粥底结了一层焦壳。"},
+  cook_004:{n:"家常小菜",cat:"食品",price:3,src:"府内厨房",use:"食用",sell:true,eff:1,d:"亲手做的家常小菜，味道寻常。"},
+  cook_005:{n:"合格菜肴",cat:"食品",price:5,src:"府内厨房",use:"食用",sell:true,eff:2,d:"火候到位，像模像样的一道菜。"},
+  cook_006:{n:"精细糕点",cat:"食品",price:8,src:"府内厨房",use:"食用",sell:true,eff:3,d:"色香味俱全的手艺。"},
+  antique_009:{n:"旧首饰",cat:"旧物",price:10,src:"当铺旧物货架；特殊剧情",use:"礼物或后续转卖",sell:true,sellPrice:5},
+  charm_001:{n:"平安符",cat:"特殊",price:2,src:"城隍庙、庙会",use:"赠予人物、剧情",sell:false},
+  charm_002:{n:"祈福红绳",cat:"特殊",price:3,src:"城隍庙、庙会",use:"赠予人物、剧情",sell:false},
+  charm_003:{n:"祈愿灯",cat:"特殊",price:2,src:"庙会",use:"特殊剧情",sell:false},
+  story_001:{n:"乌木匣",cat:"剧情",price:0,src:"小娘遗物；或母亲在主控第一次成婚时赠予",use:"重要剧情道具",sell:false,quest:true},
+  story_002:{n:"父母婚书",cat:"剧情",price:0,src:"乌木匣内",use:"证明父母当年婚姻关系",sell:false,quest:true},
+  story_003:{n:"母亲地契",cat:"剧情",price:0,src:"乌木匣内",use:"证明母亲拥有的地产权益",sell:false,quest:true},
+  story_004:{n:"典当凭证",cat:"剧情",price:0,src:"典当物品时获得",use:"赎回典当物",sell:false,quest:true},
+  story_005:{n:"旧药方记录",cat:"剧情",price:0,src:"医馆「旧药方」事件",use:"推进小娘病情支线",sell:false,quest:true},
+  story_006:{n:"药方线索",cat:"剧情",price:0,src:"医馆连续剧情",use:"推进小娘过往支线",sell:false,quest:true},
+  story_007:{n:"特殊书信",cat:"剧情",price:0,src:"后续主线剧情",use:"推进人物关系",sell:false,quest:true},
+  story_008:{n:"特殊信物",cat:"剧情",price:0,src:"后续人物剧情",use:"解锁对应剧情",sell:false,quest:true},
+  story_009:{n:"特殊签文",cat:"剧情",price:0,src:"城隍庙抽签特殊事件",use:"剧情线索",sell:false,quest:true}
+};
+/* 商店配置（地点→货柜） */
+const SHOPS={
+  dimsum:{n:"点心铺",items:["food_001","food_002","food_003","food_004","food_008"]},
+  grocery:{n:"杂货铺",items:["food_005","food_007","life_001","life_002","life_003","cloth_007","cloth_008"]},
+  tea:{n:"茶铺",items:["food_005","food_006"]},
+  clothshop:{n:"衣料铺",items:["cloth_001","cloth_002","cloth_003","cloth_004","cloth_005","cloth_006"]},
+  jewelshop:{n:"饰品铺",items:["jewel_001","jewel_002","jewel_003","jewel_004","jewel_005","cloth_009","cloth_010","cloth_011","life_004"]},
+  books:{n:"书肆",items:["book_001","book_002","book_003","book_004","book_005","book_006"]},
+  med:{n:"药材商店",items:["med_001","med_002","med_003","med_004","med_005","med_006","med_008"]},
+  pawn:{n:"旧物货架",items:["antique_008","antique_004","antique_009","antique_002","antique_007"]},
+  futan:{n:"庙会祈福摊",items:["charm_001","charm_002","charm_003"]},
+  feast:{n:"醉仙楼菜牌",items:["dish_001","dish_002","dish_003","dish_004","dish_005","dish_006","dish_007","dish_008","dish_009","dish_010"]}
+};
+/* 出售价：分类比例，旧物用单独估价 */
+function sellVal(id){
+  const it=ITEMS[id];
+  if(!it||!it.sell||it.quest)return 0;
+  if(it.sellPrice!=null)return it.sellPrice;
+  const r={"食品":.3,"日用品":.3,"女红材料":.3,"女红":.3,"衣物":.3,"书籍":.4,"药材":.3,"首饰":.5}[it.cat]||.3;
+  return Math.max(1,Math.round(it.price*r));
+}
+/* 背包：id→数量（同种叠加） */
+const bagAdd=(id,n=1)=>{st.bag[id]=(st.bag[id]||0)+n;};
+const bagSub=(id,n=1)=>{st.bag[id]=Math.max(0,(st.bag[id]||0)-n);if(!st.bag[id])delete st.bag[id];};
+const bagCnt=id=>st.bag[id]||0;
+/* 赠送好感：按物品价值分档（占位，可调） */
+const giftFav=p=>p<3?2:p<8?3:p<15?5:8;
+
+const BASE=10, POOL=20, CAP=40;
+const KEY="quedengzhi-save-v1";
+const MUTE_KEY="quedengzhi-mute";
+const CN=["一","二","三","四","五","六","七","八","九","十"];
+let st=null, alloc={}, pool=POOL, mapView="府内", mapSub=null, peopleTab="main";
+const $=s=>document.querySelector(s);
+const tier=v=>v<20?"卑末":v<40?"中平":v<60?"出众":v<80?"惊艳":"冠绝";
+const season=m=>(m>=3&&m<=5)?"春":(m>=6&&m<=8)?"夏":(m>=9&&m<=11)?"秋":"冬";
+const rnd=n=>Math.floor(Math.random()*n);
+const cn=n=>n<=10?CN[n-1]:""+n;
+const ageCn=n=>{
+  if(n<10)return CN[n-1];
+  const shi=Math.floor(n/10), ge=n%10;
+  return (shi>1?CN[shi-1]:"")+"十"+(ge?CN[ge-1]:"");
+};
+const curAge=()=>13+(st.year-1);
+const randName=()=>SURNAMES[rnd(SURNAMES.length)]+GIVENS[rnd(GIVENS.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stamp=()=>`${MONTHS[st.month-1]}·${XUNS[st.xun-1]}`;
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+let RESBUF=[], LOGREDIR=false;
+function log(s,k){
+  s=tx(s);
+  if(LOGREDIR){ RESBUF.push({s,k}); return; }
+  st.logs.unshift({t:stamp(),s,k});
+  if(st.logs.length>40)st.logs.length=40;
+}
+function showResultModal(items,autoXun){
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    ${items.map(it=>`<p class="rline ${it.k||""}">${attrColor(it.s)}</p>`).join("")}
+    <div class="choices">
+      ${autoXun?`<button class="choice" id="resXun" style="color:var(--green-d);font-weight:700">夜阑 · 直接转旬</button>`:""}
+      <button class="choice" id="resOk">知道了</button>
+    </div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#resOk").onclick=()=>o.remove();
+  const x=$("#resXun");
+  if(x)x.onclick=()=>{ o.remove(); endXun(); };
+}
+function flushRes(){
+  if(!RESBUF.length) return;
+  const items=RESBUF.slice(); RESBUF=[];
+  showResultModal(items, st.ap<=0);
+}
+
+/* ===== 开局 ===== */
+function renderSetup(){
+  $("#app").innerHTML=`
+  <div class="card title-card">
+    <div class="title-zh">雀登枝</div>
+    <div class="title-sub">庶 女 养 成 录</div>
+    <div class="title-orn">—— 十三岁，重新开始 ——</div>
+  </div>
+  <div class="card">
+    <div class="log-title">你的名字</div>
+    <div class="field-row">
+      <input id="nameInput" maxlength="6" placeholder="自拟姓名（最多六字）">
+      <button class="btn btn-ghost" id="randBtn">随机</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="alloc-head">
+      <div class="log-title">初始属性</div>
+      <span class="pool-badge" id="poolBadge">可分配 ${pool}</span>
+    </div>
+    <div class="hint">每项基础10点，共${POOL}点自由分配，单项上限${CAP}。</div>
+    <div id="attrRows"></div>
+    <button class="btn btn-ghost btn-wide" id="randAllocBtn">随机分配 · 重刷天赋</button>
+    <div class="err" id="allocErr"></div>
+  </div>
+  <button class="btn btn-primary" id="startBtn">入 府</button>`;
+  $("#randBtn").onclick=()=>{$("#nameInput").value=randName()};
+  $("#randAllocBtn").onclick=randAlloc;
+  $("#startBtn").onclick=()=>{
+    const name=$("#nameInput").value.trim()||randName();
+    if(pool>0){$("#allocErr").textContent="还有 "+pool+" 点属性未分配。";return}
+    st={name,age:13,year:1,month:1,xun:1,stamina:3,money:50,
+        motherHp:40,sevFlip:true,bag:{},pawnLog:[],equip:{},hen:0,fav:{fu:0,liu:0,wang:0,mingyu:0,mingheng:0,zhang:0,shen:0,chen:0},giftCd:{},giftKnown:{},
+        cook:0,info:0,servFav:0,luckIdx:0,pavBan:"",snackXun:"",
+        trace:false,pawned:false,bracelet:true,truth:false,fortuneSeen:false,
+        ap:4,acts:0,enrolled:false,event2Done:false,route:"",introDone:false,event1Done:false,dreamSeen:false,
+        readN:0,mohenYm:"",flags:{},pressure:50,qizhi:0,spCd:{},weather:"晴",wenShi:0,shuLi:0,qiShe:0,examYear:0,examSkip:"",lastSign:"",huiSeen:{},
+        attrs:Object.fromEntries(ATTRS.map(a=>[a,BASE+alloc[a]])),logs:[]};
+    st.weather=rnd(100)<20?(season(st.month)==="冬"?"雪":"雨"):"晴";
+    log("你刚满十三岁。年节刚过，府里冷清得很。");
+    log("私房五十两，是你们娘俩全部的家底。");
+    save();renderPanel();
+  };
+  renderRows();
+}
+function randAlloc(){
+  alloc=Object.fromEntries(ATTRS.map(a=>[a,0]));
+  pool=POOL;
+  // 天赋主项：随机一项吃掉 8~12 点，剩下均匀散摊
+  const main=ATTRS[rnd(ATTRS.length)];
+  const mainAmt=Math.min(pool, 8+rnd(5), CAP-BASE);
+  alloc[main]+=mainAmt; pool-=mainAmt;
+  let guard=0;
+  while(pool>0 && guard++<500){
+    const a=ATTRS[rnd(ATTRS.length)];
+    if(BASE+alloc[a]>=CAP) continue;
+    alloc[a]++; pool--;
+  }
+  renderRows();
+}
+function renderRows(){
+  $("#attrRows").innerHTML=ATTRS.map(a=>{
+    const v=BASE+alloc[a];
+    return `<div class="attr-row">
+      <span class="attr-name">${a}</span>
+      <div class="attr-bar"><div class="attr-fill" style="width:${v}%"></div></div>
+      <span class="attr-val">${v}</span>
+      <span class="attr-tier">${tier(v)}</span>
+      <button class="step" data-a="${a}" data-d="-1">−</button>
+      <button class="step" data-a="${a}" data-d="1">＋</button>
+    </div>`}).join("");
+  $("#poolBadge").textContent="可分配 "+pool;
+  $("#poolBadge").classList.toggle("done",pool===0);
+  document.querySelectorAll(".step").forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a, d=+b.dataset.d, v=BASE+alloc[a];
+    if(d>0&&(pool<=0||v>=CAP))return;
+    if(d<0&&v<=BASE)return;
+    alloc[a]+=d; pool-=d;
+    $("#allocErr").textContent="";
+    renderRows();
+  });
+}
+
+/* ===== 面板 ===== */
+function renderPanel(){
+  $("#app").innerHTML=`
+  <div class="card name-card">
+    <div class="pillrow">
+      <span class="pill accent">第${cn(st.year)}年</span>
+      <span class="pill">${MONTHS[st.month-1]} ${XUNS[st.xun-1]} · ${daypart()}${st.weather!=="晴"?(st.weather==="雨"?" · 微雨":" · 落雪"):""}</span>
+      <span class="pill">${season(st.month)}季</span>
+    </div>
+    <div class="big-name">${esc(st.name)}</div>
+    <div class="sub-info">${ageCn(curAge())}岁 · 银钱 <b class="gold">${st.money}</b> 两</div>
+    <div class="stam-line">${[1,2,3,4].map(i=>`<span class="pip${i<=st.ap?" on":""}"></span>`).join("")}<span class="stam-num">行动点 ${st.ap}/4 · 本旬已做 ${(4-st.ap)*2+st.acts} 件</span></div>
+  </div>
+  <div class="card">
+    <div class="log-title">出 行</div>
+    <div class="map-tabs" id="mapTabs"></div>
+    <div id="mapGrid"></div>
+  </div>
+  <div class="card">
+    <div class="log-title">事 迹 记 录</div>
+    <div class="log" id="logBox">
+      ${st.logs.map(l=>`<p class="${l.k||""}"><span class="t">「${l.t}」</span>${attrColor(l.s)}</p>`).join("")}
+    </div>
+  </div>
+  <div class="bottombar"><div class="bb-inner">
+    <button class="btn-bar" id="attrBtn">属 性</button>
+    <button class="btn-bar" id="peopleBtn">人 物</button>
+    <button class="btn-bar" id="eventsBtn">事 件</button>
+    <button class="btn-bar" id="bagBtn">仓 库</button>
+    <button class="btn-bar" id="saveBtn">存 档</button>
+    <button class="btn-bar primary" id="endBtn">转 旬</button>
+  </div></div>`;
+  renderMap();
+  $("#endBtn").onclick=endXun;
+  $("#attrBtn").onclick=showAttrsModal;
+  $("#peopleBtn").onclick=showPeopleModal;
+  $("#eventsBtn").onclick=showEventsModal;
+  $("#bagBtn").onclick=showBagModal;
+  $("#saveBtn").onclick=showSaveModal;
+}
+
+/* ===== 推进 ===== */
+function endXun(){
+  log("这一旬，安分过去了。");
+  st.ap=4; st.acts=0; st.xun++;
+  if(st.xun>3){
+    st.xun=1; st.month++;
+    if(st.month>12){ st.month=1; st.year++; log(`爆竹声里辞了旧岁。新的一年，你${ageCn(curAge())}岁了。`,"good"); }
+    st.money+=10;
+    log(`月例发放，银钱+10两（现存${st.money}两）。`,"good");
+  }
+  if(st.year===1&&st.month===9&&!st.flags.ruXue){ showRuXue(); }
+  if(curAge()>=14&&st.month===6&&!st.flags.jiangHuiChao){ showJiangHuiChao(); }
+  st.weather=rnd(100)<20?(season(st.month)==="冬"?"雪":"雨"):"晴";
+  save(); renderPanel();
+}
+
+/* ===== 剧情演出引擎（保留：剧情重写后直接用，不需要重造）===== */
+function playScene(steps,endChoices){
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <span class="scname" id="scName"></span>
+    <div class="dlg"><div class="who" id="scWho"></div><div class="txt" id="scTxt"></div></div>
+    <div class="choices" id="scOpts"></div>
+  </div>`;
+  document.body.appendChild(o);
+  let i=0, timer=null;
+  const dlg=o.querySelector("#scTxt"), who=o.querySelector("#scWho"),
+        sname=o.querySelector("#scName"), opts=o.querySelector("#scOpts");
+  function typeText(text){
+    clearInterval(timer); dlg.textContent=""; opts.innerHTML="";
+    let p=0;
+    timer=setInterval(()=>{
+      dlg.textContent=text.slice(0,++p);
+      if(p>=text.length){ clearInterval(timer); showNext(); }
+    },26);
+    dlg.parentElement.onclick=()=>{ clearInterval(timer); dlg.textContent=text; showNext(); };
+  }
+  function showNext(){
+    opts.innerHTML="";
+    if(i<steps.length-1){
+      const b=document.createElement("button");
+      b.className="choice"; b.textContent="继续 ▾";
+      b.onclick=()=>{ i++; applyStep(steps[i]); };
+      opts.appendChild(b);
+    }else{
+      (endChoices||[]).forEach(c=>{
+        const b=document.createElement("button");
+        b.className="choice"; b.innerHTML=txH(c.n);
+        b.onclick=()=>{ LOGREDIR=true; c.run(); LOGREDIR=false; o.remove(); save(); renderPanel(); flushRes(); };
+        opts.appendChild(b);
+      });
+    }
+  }
+  function applyStep(s){
+    sname.textContent=s.name||"";
+    who.textContent=s.who?"【 "+s.who+" 】":"";
+    typeText(s.text);
+  }
+  applyStep(steps[0]);
+  return o;
+}
+
+/* ===== 剧情一：入学风波（她的剧情.docx 12/18版） ===== */
+function showRuXue(){
+  const nm=st.name; const ming=nm.length>2?nm.slice(1):nm;
+  playScene([
+    {name:"九月 · 入学风波",who:"",text:"十三岁这一年，你渐渐长开了些。按照府里的规矩，府中适龄的姑娘到了年纪，便该送去私塾读书。你原以为今年九月，自己也能如期入学，可眼看着日子一天天过去，府中却始终没有半点动静。"},
+    {name:"九月 · 入学风波",who:"",text:"这一日，正房忽然派人来传话，说主母有事要见你。你收拾妥当，前往正房。王氏正坐在榻上翻看账册，见你进来，才慢悠悠地放下手中的册子。"},
+    {name:"九月 · 入学风波",who:"王氏",text:"「你如今也十三岁了，倒是到了该读书的年纪。」她端起茶盏，轻轻抿了一口。「只是我听说，你身子骨一向不大好。私塾离府中有些路程，每日来回奔波，若是害了什么病，反倒耽误了养身子。姑娘家读书，也不必急于一时。」"},
+    {name:"九月 · 入学风波",who:"王氏",text:"「府里也有识字的先生，往后让人教你些诗书礼仪，闲时再学些女红，倒也足够了。何必非要去外头读书呢？」"},
+    {name:"九月 · 入学风波",who:"",text:"你垂着眼，指尖微微收紧。你知道，若是错过了这次入学，往后再想争取，恐怕就更难了。你斟酌着开口：「母亲所言有理，只是女儿觉得，既到了读书的年纪，还是该去私塾见见世面。况且女儿近来身子已经好了许多，应当能够应付每日的往返。」"},
+    {name:"九月 · 入学风波",who:"王氏",text:"王氏没有立刻回答，只将茶盏放回桌上。「你倒会为自己打算。」她笑了笑，叫人看不出喜怒。「此事再议，你先回去吧。」你只得行礼告退。"},
+    {name:"九月 · 入学风波",who:"",text:"可你知道，父亲对后院诸事向来是当甩手掌柜的，若是主母不同意你入学，你很难进入私塾念书。"},
+    {name:"九月 · 入学风波",who:"",text:"回到西厢房时，天色已经渐暗。你本想将正房的事情告诉小娘，却听身边的丫鬟说，今日小娘竟出了院门。你有些诧异。这些年来，小娘身子一直不好，平日里大多待在自己的房中，连院门都很少迈出。今日不知为何，竟独自去了父亲那里。你心中隐隐有些猜测，却又觉得小娘有些多此一举。毕竟府中众人无一不知，父亲厌弃小娘。"},
+    {name:"九月 · 入学风波",who:"",text:"直到傍晚，小娘才回到西厢房。她脸色比平日更加苍白，步子也有些虚浮。你连忙上前扶住她。「小娘，你今日去了哪里？怎么也不让人陪着？」"},
+    {name:"九月 · 入学风波",who:"",text:"小娘没有回答，只是抬手替你理了理鬓边的碎发。她看着你，眼底有些疲惫，却难得带着几分笑意。过了片刻，她轻轻摸了摸你的头。「"+ming+"，往后你便能去私塾读书了。」"},
+    {name:"九月 · 入学风波",who:"",text:"你怔在原地。「父亲答应了？」小娘点了点头，没有细说今日究竟与父亲谈了什么。你望着她苍白的脸色，忽然明白了几分。那个几乎从不离开西厢房的人，今日竟为了你的入学，亲自走到了父亲面前。"},
+    {name:"九月 · 入学风波",who:"",text:"你握住她的手，心里有许多话想说，最后却只轻轻唤了一声：「小娘……」她拍了拍你的手背，柔声道：「既然争取来了，就好好读书。往后遇见什么事，记得多想一想，不要轻易让人拿捏了去。」"},
+    {name:"九月 · 入学风波",who:"",text:"窗外暮色渐深，院中的灯一盏盏亮起。你望着小娘，忽然觉得，这个九月似乎与往年都不一样了。"}
+  ],[
+    {n:"「小娘，我会的。」",run(){ st.enrolled=true; st.flags.ruXue=true; log("九月之后，你入了私塾。（可入学）","good"); }}
+  ]);
+}
+/* ===== 剧情二：将军回朝（她的陈长生剧情.docx 12/18版·前置剧情一）===== */
+function showJiangHuiChao(){
+  playScene([
+    {name:"六月 · 将军回朝",who:"",text:"近日京中颇不平静。大将军结束边地事务，回京述职的消息传入京城，引得朝中议论纷纷。府中偶尔也有人提起此事，只是你平日不大关心朝堂上的事情，听过几句便也罢了。"},
+    {name:"六月 · 将军回朝",who:"",text:"这日，你从花园经过，正要回西厢房，却听见书房里传来父亲与客人谈话的声音。「此次大将军回京，边地的事情总算有了交代。只是军中几位将领的调动，恐怕还要再议。」另一人道：「听闻大将军麾下有位年轻将领，近几年颇受赏识，姓陈？」"},
+    {name:"六月 · 将军回朝",who:"父亲",text:"「陈长生。」父亲语气平平。「此人确有些本事。年纪轻轻，能凭军功走到今日，不是件容易的事。」「既得大将军看重，往后前途想来不差。」"},
+    {name:"六月 · 将军回朝",who:"父亲",text:"父亲却没有立即应声。「军中有军中的规矩。大将军愿意提携，是他的机遇，能不能走得长远，还得看他自己。况且他出身寻常，在京中根基浅薄，日后若无军功支撑，未必能一直如此顺遂。」他说得不急不缓，既没有轻视，也没有刻意抬高。「不过，眼下倒不必急着论他的前程。边地事务刚了，朝廷还有许多事情要料理。」"},
+    {name:"六月 · 将军回朝",who:"",text:"屋内又传来几句公事上的交谈，你没有继续停留，转身离开。"},
+    {name:"六月 · 将军回朝",who:"",text:"回到西厢房时，丫鬟正将几件新置办的衣物送进屋里。你走近一看，除了一套便于活动的骑射服，还有护腕、手套等物件。「这是做什么？」"},
+    {name:"六月 · 将军回朝",who:"丫鬟",text:"「姑娘还不知道么？大将军回京后，私塾那边的骑射课程也重新安排了。听说往后由大将军麾下的将领负责教习，府里便提前备下了这些东西。」你拿起护腕看了看。「是大将军亲自教习么？」「那倒不是。听说是一位年轻将领，具体叫什么名字，奴婢也不大清楚。」旁边另一名丫鬟一边整理衣物，一边说道：「骑射场上总要用些力气，姑娘初学，可得当心些。若是觉得累了，也别勉强自己。」"},
+    {name:"六月 · 将军回朝",who:"",text:"你笑着应下，将护腕放回桌上。新课程来得突然，倒让你对接下来的日子多了几分期待。过了几日，私塾那边送来消息，骑射课程将于近日开始。"}
+  ],[
+    {n:"收好护腕，期待开课",run(){ st.flags.jiangHuiChao=true; log("大将军回京，骑射课程改由军中将领教习。","dim"); }}
+  ]);
+}
+/* ===== 踩地图 ===== */
+function placeBtn(p){
+  const fs=(esc(st.name).slice(0,1))||"沈";
+  return `<button class="place-btn" data-n="${p.n}"><b>${p.n.replace("X",fs)}</b><span>${p.d||""}</span>${p.sub?'<span class="chev">›</span>':""}</button>`;
+}
+function renderMap(){
+  const tabs=$("#mapTabs");
+  tabs.innerHTML=["府内","府外"].map(v=>
+    `<button class="map-tab${mapView===v?" on":""}" data-v="${v}">${v}</button>`).join("");
+  tabs.querySelectorAll(".map-tab").forEach(b=>b.onclick=()=>{ mapView=b.dataset.v; mapSub=null; renderMap(); });
+  const g=$("#mapGrid"), list=MAP[mapView];
+  if(mapSub){
+    const p=list.find(x=>x.n===mapSub);
+    g.innerHTML=`<button class="btn btn-ghost btn-wide" id="mapBack">← 回${mapSub.replace("X",(esc(st.name).slice(0,1))||"沈")}</button>`+
+      p.sub.map(s=>placeBtn(s)).join("");
+    $("#mapBack").onclick=()=>{ mapSub=null; renderMap(); };
+    g.querySelectorAll(".place-btn").forEach(b=>b.onclick=()=>{
+      showPlace(p.sub.find(x=>x.n===b.dataset.n));
+    });
+  }else{
+    g.innerHTML=list.map(p=>placeBtn(p)).join("");
+    g.querySelectorAll(".place-btn").forEach(b=>b.onclick=()=>{
+      const t=list.find(x=>x.n===b.dataset.n);
+      if(t.sub){ mapSub=t.n; renderMap(); } else showPlace(t);
+    });
+  }
+}
+/* ===== 动作系统 ===== */
+function gainAttr(k,d){ st.attrs[k]=Math.max(0,Math.min(100,(st.attrs[k]||0)+d)); }
+function addFav(id,d){ if(st.fav[id]!=null)st.fav[id]+=d; }
+/* ===== 一日四时 ===== */
+const DAYPARTS=["清晨","正午","黄昏","深夜","夜阑"];
+function daypart(){ return DAYPARTS[Math.min(4,4-st.ap)]; }
+function showToast(t){
+  const el=document.createElement("div");
+  el.className="toast"; el.textContent=t;
+  document.body.appendChild(el);
+  setTimeout(()=>el.classList.add("show"),10);
+  setTimeout(()=>{el.classList.remove("show");setTimeout(()=>el.remove(),400);},1900);
+}
+function countEvent(){
+  st.acts++;
+  if(st.acts>=2){
+    st.acts=0; st.ap=Math.max(0,st.ap-1);
+    if(st.ap===3) showToast("✦ 时至正午");
+    else if(st.ap===2) showToast("✦ 日影西斜");
+    else if(st.ap===1) showToast("✦ 掌灯时分");
+    else if(st.ap===0) showToast("✦ 夜阑人静 · 今日事尽");
+  }
+}
+function stageModal(title,text,opts){
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>${txH(title)}</h3>
+    <p>${txH(text)}</p>
+    <div class="choices" id="stageOpts"></div>
+  </div>`;
+  document.body.appendChild(o);
+  opts.forEach(op=>{
+    const b=document.createElement("button");
+    b.className="choice";
+    b.innerHTML=`${txH(op.n)}${op.d?`<small>${txH(op.d)}</small>`:""}`;
+    b.onclick=()=>{
+      LOGREDIR=true; op.run(); LOGREDIR=false;
+      o.remove(); save(); renderPanel(); flushRes();
+    };
+    o.querySelector("#stageOpts").appendChild(b);
+  });
+}
+/* ===== 触发规则（特殊概率<普通概率；一次动作触发了普通就不再触发特殊） ===== */
+const SP_P=15, NM_P=35;
+const SUR=()=> (st&&st.name?st.name.slice(0,1):"沈")||"沈";
+const SURE=()=>esc(SUR());
+const tx=s=>s.replace(/X/g,SUR());
+const txH=s=>s.replace(/X/g,SURE());
+const dayKey=()=>st.year+"-"+st.month+"-"+st.xun;
+const isDay=()=>["清晨","正午","黄昏"].includes(daypart());
+const isMorning=()=>["清晨","正午"].includes(daypart());
+const isAfternoon=()=>["正午","黄昏"].includes(daypart());
+const isNight=()=>["深夜","夜阑"].includes(daypart());
+const attrColor=s=>esc(s).replace(/([+\-−]\d+)/g,m=>`<span style="color:${m[0]==="+"?"var(--green-d)":"var(--red)"};font-weight:700">${m}</span>`);
+function rollSpot(spot){
+  const elig=spot.special.filter(s=>!s.cond||s.cond());
+  if(elig.length&&rnd(100)<SP_P){
+    const ev=elig[rnd(elig.length)];
+    const steps=typeof ev.steps==="function"?ev.steps():ev.steps.map(x=>({...x,text:tx(x.text)}));
+    if(ev.id==="ss_shen"||ev.id==="ss_chen"){ st.sceneLog=st.sceneLog||{}; st.sceneLog[ev.id]=steps; }
+    playScene(steps,ev.choices);
+    return;
+  }
+  if(rnd(100)<NM_P){
+    const pool=spot.normal.filter(n=>!n.season||n.season===season(st.month));
+    if(pool.length){ const n=pool[rnd(pool.length)]; log(n.t); if(n.fx)n.fx(); return; }
+  }
+  log(spot.plain);
+}
+let LASTCLS="";
+function trySpecial(key,condFn){
+  const sp=SPOTS[key];
+  if(!sp||!sp.special) return false;
+  const elig=sp.special.filter(s=>(!s.cond||s.cond())&&(!condFn||condFn(s)));
+  if(elig.length&&rnd(100)<SP_P){
+    const ev=elig[rnd(elig.length)];
+    const steps=typeof ev.steps==="function"?ev.steps():ev.steps.map(x=>({...x,text:tx(x.text)}));
+    if(ev.id==="ss_shen"||ev.id==="ss_chen"){ st.sceneLog=st.sceneLog||{}; st.sceneLog[ev.id]=steps; }
+    playScene(steps,ev.choices);
+    return true;
+  }
+  return false;
+}
+const klv=v=>v<20?"初学":v<40?"入门":v<60?"熟练":v<80?"精通":"优秀";
+/* ===== 动作注册表 ===== */
+const ACTS={
+  gardenWalk:{n:"散步赏花",cost:1,cd:"",run(){ rollSpot(SPOTS.garden); }},
+  listen:{n:"凭栏小坐",cost:1,cd:"",run(){ rollSpot(SPOTS.langting); }},
+  read:{n:"读书",cost:1,cd:"",
+    check(){ return st.enrolled?null:"府中私塾还没你的位置。"; },
+    run(){
+      st.readN++;
+      const a=st.attrs["学识"], r=rnd(100);
+      if(r<a*0.5){ gainAttr("学识",6); log("领会文章深意，读有所悟，能够举一反三。（融会贯通，学识+6）","good"); }
+      else if(r<a*0.5+40){ gainAttr("学识",4); log("理解了文章大意，也有了一些自己的思考。（一知半解，学识+4）"); }
+      else{ gainAttr("学识",2); log("读过一遍，只记住了大概内容。（囫囵吞枣，学识+2）"); }
+    }},
+  studyHang:{n:"翻看闲书",cost:1,cd:"",run(){ rollSpot(SPOTS.shufang); }},
+  cookLearn:{n:"亲自下厨",cost:1,cd:"",
+    run(){
+      st.cook+=1;
+      const pid=st.cook<10?"cook_004":st.cook<30?"cook_005":"cook_006";
+      bagAdd(pid);
+      if(st.cook<10){ log("你照着记忆做了一道家常小菜，味道普通。（厨艺+1，得「家常小菜」）"); }
+      else if(st.cook<30){ log("这道菜做得有模有样。（厨艺+1，得「合格菜肴」）","good"); }
+      else{ log("这一手色香味俱全，连厨娘都点头。（厨艺+1，得「精细糕点」）","good"); }
+    }},
+  kitchenHang:{n:"厨房搭把手",cost:1,cd:"",run(){ rollSpot(SPOTS.chufang); }},
+  zhengfangHang:{n:"请安问好",cost:1,cd:"",run(){ rollSpot(SPOTS.zhengfang); }},
+  mingyuHang:{n:"走动闲聊",cost:1,cd:"",run(){ rollSpot(SPOTS.mingyu); }},
+  minghengHang:{n:"登门拜访",cost:1,cd:"",run(){ rollSpot(SPOTS.mingheng); }},
+  accompany:{n:"陪伴母亲",cost:1,cd:"",
+    run(){
+      stageModal("西厢房 · 陪伴母亲","你在母亲屋里坐下来，陪她消磨半日。",[
+        {n:"陪母亲说话",run(){ addFav("liu",2); log("你陪母亲说了半晌闲话。（母亲好感+2）","good"); }},
+        {n:"帮母亲做针线",run(){ gainAttr("才艺",2); addFav("liu",2); log("你帮着母亲缝补衣裳。（才艺+2，母亲好感+2）","good"); }},
+        {n:"陪母亲整理旧物",run(){ gainAttr("心机",2); addFav("liu",2); log("你陪母亲整理箱笼。（心机+2，母亲好感+2）","good"); }}
+      ]);
+    }},
+  xixiangHang:{n:"陪母亲闲坐",cost:1,cd:"",run(){ rollSpot(SPOTS.xixiangfang); }},
+  rest:{n:"床榻休息",cost:1,cd:"",
+    run(){ gainAttr("体魄",2); log("你在床榻上休息了会儿，精神好了许多。（体魄+2）","good"); }},
+  groom:{n:"梳妆打扮",cost:1,cd:"",
+    run(){ gainAttr("容貌",2); log("你坐在铜镜前整理鬓发，将散乱的发丝重新挽好。（容貌+2）","good"); }},
+  selfStudy:{n:"自主读书",cost:1,cd:"",
+    run(){ gainAttr("学识",2); log("阳光落在书案上，你随手打开一本书，静静读了几页。（学识+2）","good"); }},
+  sew:{n:"练习女红",cost:1,cd:"",noCount:true,
+    run(){
+      const REC=[
+        {id:"cloth_009",n:"绣帕",mats:[["cloth_007",1]]},
+        {id:"cloth_010",n:"香囊",mats:[["cloth_007",2]]},
+        {id:"cloth_011",n:"绣花荷包",mats:[["cloth_008",1]]}
+      ];
+      const can=r=>r.mats.every(([mid,n])=>bagCnt(mid)>=n);
+      stageModal("西厢房 · 女红","针线筐摊开，今日做点什么？",[
+        {n:"只练练针线",run(){ gainAttr("才艺",2); countEvent(); log("你照着旧帕上的花样绣了几针，针脚比昨日整齐了些。（才艺+2）","good"); }},
+        ...REC.map(r=>({
+          n:`做${r.n}（${r.mats.map(([mid,n])=>ITEMS[mid].n+"×"+n).join("＋")}）`,
+          d:can(r)?"材料齐全":"材料不够",
+          run(){
+            if(!can(r)){ log("材料不够，做不成。","bad"); return; }
+            r.mats.forEach(([mid,n])=>bagSub(mid,n));
+            bagAdd(r.id);
+            gainAttr("才艺",1);
+            countEvent();
+            log(`你做成了一方「${r.n}」，针脚细密。（才艺+1，得「${r.n}」×1）`,"good");
+          }
+        })),
+        {n:"离开（不消耗行动）",run(){}}
+      ]);
+    }},
+  servantHang:{n:"四处走走",cost:1,cd:"",run(){ rollSpot(SPOTS.xiarenfang); }},
+  chatServants:{n:"与下人闲谈",cost:1,cd:"",
+    run(){ addFav("zhang",0); st.servFav+=2; log("你与相熟的下人闲话了几句。（下人好感+2）","good"); }},
+  askInfo:{n:"打听消息",cost:1,cd:"",
+    run(){ const n=2+rnd(3); st.info+=n; log(`你散了几句话，打听到不少府中的动静。（情报+${n}）`); }},
+  helpServants:{n:"帮忙做事",cost:1,cd:"",
+    run(){
+      st.servFav+=2;
+      const k=ATTRS[rnd(ATTRS.length)];
+      gainAttr(k,1);
+      log(`你搭手帮了下人的忙，顺手也学了些东西。（下人好感+2，${k}+1）`,"good");
+    }},
+  watchDuties:{n:"观察差事",cost:1,cd:"",
+    run(){ gainAttr("心机",2); log("你留心看着各房的差事往来，心里有了几分谱。（心机+2）"); }},
+  sishuWen:{n:"文史课",cost:1,cd:"",
+    run(){
+      st.wenShi=Math.min(100,st.wenShi+10); gainAttr("学识",2); LASTCLS="wen";
+      log(`文史课上完，经史子集又熟了几分。（文史+10，现${st.wenShi}·${klv(st.wenShi)}；学识+2）`);
+      trySpecial("sishu");
+    }},
+  sishuShu:{n:"数理课",cost:1,cd:"",
+    run(){
+      st.shuLi=Math.min(100,st.shuLi+10); gainAttr("学识",2); LASTCLS="shu";
+      log(`数理课上完，算学账册又熟了几分。（数理+10，现${st.shuLi}·${klv(st.shuLi)}；学识+2）`);
+      trySpecial("sishu");
+    }},
+  sishuQi:{n:"骑射课",cost:1,cd:"",
+    run(){
+      st.qiShe=Math.min(100,st.qiShe+10); gainAttr("体魄",2); LASTCLS="qi";
+      log(`骑射课上完，弓马又熟了几分。（骑射+10，现${st.qiShe}·${klv(st.qiShe)}；体魄+2）`);
+      trySpecial("sishu");
+    }},
+  feast:{n:"点一桌席面",cost:1,cd:"菜价",
+    run(){ showFeastModal(); }},
+  tingQu:{n:"听曲观舞",cost:1,cd:"",
+    check(){ return st.money<5?"听曲观舞要5两。":null; },
+    run(){
+      st.money-=5;
+      const perf=[["琵琶曲","台上女子怀抱琵琶，指尖轻拨，弦声清越。","t"],["水袖舞","舞姬衣袖翻飞，身姿婉转，引得满堂喝彩。","t"],["古琴曲","琴师抚弦，曲调清雅，你听得渐渐入神。","x"],["昆曲","台上唱腔婉转，故事中的悲欢离合令人动容。","x"],["胡旋舞","舞者旋身如风，满堂宾客纷纷叫好。","t"]][rnd(5)];
+      if(perf[2]==="t"){ gainAttr("才艺",2); log(`${perf[1]}（${perf[0]}，才艺+2，银钱-5）`); }
+      else{ gainAttr("学识",2); log(`${perf[1]}（${perf[0]}，学识+2，银钱-5）`); }
+      const c=st.attrs["才艺"];
+      if(c>=60&&rnd(100)<25){ gainAttr("才艺",2); gainAttr("学识",2); log("散场时琴师唤住你，指点了几处关键指法。（曲中识音：才艺+2，学识+2）","good"); }
+      else if(c>=40&&rnd(100)<20){ gainAttr("才艺",2); log("琴师留意到你听得入神，顺势指点了两句。（琴师指点：才艺+2）","good"); }
+      trySpecial("zuilou");
+    }},
+  pinCha:{n:"品茶用膳",cost:1,cd:"",noCount:true,
+    check(){ return st.money<2?"堂内用膳，至少备2两。":null; },
+    run(){
+      const chaBonus=()=>{ if(rnd(100)<15){ const b=rnd(3);
+        if(b===0){ addFav("liu",2); log("偶然尝到与家中相似的口味，你想起了小娘。（母亲好感+2）","good"); }
+        else if(b===1){ gainAttr("学识",2); log("掌柜过来介绍了一道新菜的做法。（学识+2）","good"); }
+        else{ gainAttr("威望",2); log("邻桌客人见你独自用膳，客气地邀你同桌。（威望+2）","good"); } } };
+      stageModal("醉仙楼 · 品茶用膳","拣个位子坐下，小二前来招呼。",[
+        {n:"清茶（2两）",run(){ if(st.money<2){log("银钱不够——清茶要2两。","bad");return;} st.money-=2; log("一盏清茶入口，茶香淡雅。（银钱-2）"); chaBonus(); countEvent(); trySpecial("zuilou"); }},
+        {n:"时令糕点（4两）",run(){ if(st.money<4){log("银钱不够——时令糕点要4两。","bad");return;} st.money-=4; gainAttr("才艺",2); log("尝到新制的时令糕点。（才艺+2，银钱-4）","good"); chaBonus(); countEvent(); trySpecial("zuilou"); }},
+        {n:"精致茶点（6两）",run(){ if(st.money<6){log("银钱不够——精致茶点要6两。","bad");return;} st.money-=6; log("几样茶点摆盘精巧，令人食欲大开。（银钱-6）"); chaBonus(); countEvent(); trySpecial("zuilou"); }},
+        {n:"招牌菜肴（10两）",run(){ if(st.money<10){log("银钱不够——招牌菜肴要10两。","bad");return;} st.money-=10; gainAttr("体魄",2); log("品尝醉仙楼招牌菜，腹中暖意渐生。（体魄+2，银钱-10）","good"); chaBonus(); countEvent(); trySpecial("zuilou"); }},
+        {n:"离开（不消耗行动）",run(){}}
+      ]);
+    }},
+  zuiMsg:{n:"打听消息",cost:1,cd:"",
+    check(){ return st.money<2?"打探消息得撒些茶钱（2两）。":null; },
+    run(){
+      st.money-=2;
+      const msgs=["官场传闻：邻桌客人谈起近日朝中官员调动，言语间颇多猜测。","世家消息：有人提起京中某户人家正在为女儿议亲。","商贾往来：几位商人谈论近期货物行情与各地商路。","京城新鲜事：店小二说起近日街上新开的铺子与热闹去处。","才子轶闻：有客人谈起某位年轻才子的文章，称其颇有名气。","宅门闲话：两位妇人谈起某户人家的内宅纷争，说得颇为隐晦。"];
+      st.info+=2;
+      log(msgs[rnd(msgs.length)]+"（情报+2，银钱-2）");
+      if(st.info>=20&&rnd(100)<20){ st.info+=2; log("你多问了几句，听到更详细的消息。（情报+2）","good"); }
+      if(st.info>=50&&rnd(100)<15){ st.flags.hiddenMsg=true; log("席间有人压低声音说了句什么——你记在了心里。（隐藏消息·线索）","dim"); }
+      trySpecial("zuilou");
+    }},
+  jieShi:{n:"结识宾客",cost:1,cd:"",
+    run(){
+      const who=[["书生","一位年轻书生正在谈论诗文，你上前交谈几句。",()=>gainAttr("学识",2),"学识+2"],["商人","一位商人谈起各地货物与价格，你听得颇有兴趣。",()=>{},"听闻各地行情"],["夫人","一位衣着华贵的妇人与你寒暄，询问你的家世。",()=>gainAttr("威望",2),"威望+2"],["年轻姑娘","一位年纪相仿的姑娘主动与你攀谈。",()=>gainAttr("威望",2),"威望+2"],["老者","一位年长的客人谈起京城旧事。",()=>{st.info+=2;},"情报+2"]][rnd(5)];
+      who[2]();
+      log(who[1]+`（${who[3]}）`);
+      trySpecial("zuilou");
+    }},
+  clinic:{n:"问诊",cost:1,money:2,cd:"银钱2",
+    run(){ st.truth=true; log("你为小娘的病细细问诊了一回。（病势真相·已解锁）"); }},
+  kanZhen:{n:"看诊问医",cost:1,cd:"",
+    check(){ return st.money<5?"看诊要5两诊金。":null; },
+    run(){
+      st.money-=5;
+      const ev=[["寻常问诊：大夫替你诊脉，叮嘱平日注意饮食起居。","体魄+2"],["时令不适：大夫询问近日是否有头晕乏力之症，又开了些调养方子。","体魄+2"],["旧疾调养：大夫翻看旧方，重新调整了几味药材的用量。","无"],["医者闲谈：你与大夫谈起日常养生之道，听了些有用的知识。","学识+2"]][rnd(4)];
+      if(ev[1]==="体魄+2") gainAttr("体魄",2);
+      if(ev[1]==="学识+2") gainAttr("学识",2);
+      log(ev[0]+`（银钱-5${ev[1]==="无"?"":"，"+ev[1]}）`);
+      trySpecial("yiguan");
+    }},
+  bianYao:{n:"辨认药材",cost:1,cd:"",
+    run(){
+      const t=["草木辨识：药童教你辨认常见草药的形状与气味。","药性区别：药童讲解几味药材的寒热属性。","药材炮制：你观看药童处理药材，了解简单的炮制方法。","药方识读：你对照药柜上的药方，辨认其中的药材名称。"][rnd(4)];
+      gainAttr("学识",2);
+      log(t+"（学识+2）");
+      trySpecial("yiguan");
+    }},
+  fanYue:{n:"翻阅医书",cost:1,cd:"",
+    run(){
+      const ev=[["草木本草：翻看常见药材的图谱。","学识+2"],["疑难杂症：阅读几则医案，了解不同病症的表现。","学识+2"],["养生之道：读到一些关于饮食起居的记载。","学识+2"],["古方杂记：看到几张年代久远的药方，字迹已经有些模糊。","无"]][rnd(4)];
+      if(ev[1]==="学识+2") gainAttr("学识",2);
+      log(ev[0]+(ev[1]==="无"?"":`（${ev[1]}）`));
+      trySpecial("yiguan");
+    }},
+  pawn:{n:"典当旧银镯",cost:0,cd:"一次性",
+    check(){ return st.bracelet?null:"银镯已经当掉了，家里再没什么可当的。"; },
+    run(){
+      st.bracelet=false; st.pawned=true; st.money+=12;
+      st.pawnLog.push({id:"bracelet",n:"母亲的旧银镯",m:12,due:st.year*12+st.month+3});
+      log("朝奉眼皮都没抬：「十二两，死当。」（银钱+12，得典当凭证×1）","bad");
+      bagAdd("story_004");
+    }},
+  dangPawn:{n:"典当物品",cost:1,cd:"",noCount:true,
+    run(){
+      const ids=Object.keys(ITEMS).filter(id=>bagCnt(id)>0&&ITEMS[id].sell&&!ITEMS[id].quest);
+      if(!ids.length){ log("背包里没有能典当的东西。","bad"); return; }
+      stageModal("当铺 · 典当","朝奉拨着算盘：「死当还是活当？——本铺只收死当。」",[
+        ...ids.map(id=>({
+          n:`${ITEMS[id].n} ×${bagCnt(id)}（典当得 ${sellVal(id)} 两）`,
+          run(){
+            const v=sellVal(id);
+            bagSub(id);
+            st.money+=v;
+            st.pawnLog.push({id,n:ITEMS[id].n,m:v,due:st.year*12+st.month+3});
+            bagAdd("story_004");
+            countEvent();
+            trySpecial("dangpu");
+            log(`你典当了「${ITEMS[id].n}」，得银${v}两，领了一张典当凭证。（银钱+${v}，三个月内可赎）`);
+          }
+        })),
+        {n:"离开（不消耗行动）",run(){}}
+      ]);
+    }},
+  dangRedeem:{n:"赎回物品",cost:1,cd:"",
+    check(){
+      const now=st.year*12+st.month;
+      st.pawnLog.forEach(x=>{ if(!x.redeemed&&now>x.due){x.redeemed=true;x.gone=true;} });
+      const gone=st.pawnLog.filter(x=>x.gone).length;
+      const live=st.pawnLog.filter(x=>!x.redeemed);
+      if(!live.length) return gone?"过了期限的物件已被当铺处理，眼下没有可赎的。":"当铺的架子上没有你留的东西。";
+      return null;
+    },
+    run(){
+      const live=st.pawnLog.filter(x=>!x.redeemed);
+      const now=st.year*12+st.month;
+      stageModal("当铺 · 赎回","凭凭证赎回，须付典当银与利息。",live.map(x=>{
+        const months=Math.max(0,now-(x.due-3));
+        const cost=x.m+Math.max(1,Math.round(x.m*0.2*months));
+        return {n:`${x.n}（赎回 ${cost} 两）`,run(){
+          if(st.money<cost){ log(`银钱不够——赎回要${cost}两。`,"bad"); return; }
+          st.money-=cost; x.redeemed=true; bagAdd(x.id); bagSub("story_004");
+          log(`你赎回了「${x.n}」。（银钱-${cost}，${x.n}×1，典当凭证收回）`,"good");
+        }};
+      }));
+    }},
+  dangMessage:{n:"打听消息",cost:1,cd:"",
+    run(){
+      st.info+=2;
+      const t=["某户人家近日急着变卖家产。","某位商人正在四处寻找一件旧物。","某家小姐的首饰被偷偷拿来典当。","某位官员的旧物突然出现在当铺。","某件古物背后似乎藏着一段旧事。"][rnd(5)];
+      log(t+"（情报+2）");
+      if(st.info>=20&&rnd(100)<20){ st.info+=2; log("你多递了几句好话，掌柜多说了一些。（情报+2）","good"); }
+      trySpecial("dangpu");
+    }},
+  jieXiaoShi:{n:"品尝街头小食",cost:1,cd:"",
+    check(){ return st.money<2?"身上得备几个铜板（2两）。":null; },
+    run(){
+      st.money-=2;
+      const ev=[["买了一碗清甜的糖水，暖意从喉间散开。","无"],["尝到一种从前没吃过的糕点。","无"],["天气微凉，喝了一碗热汤。","体魄+2"],["摊主热情地向你介绍当地特色吃食。","无"],["吃东西时，无意间听见旁边的人谈论京城新鲜事。","情报+2"]][rnd(5)];
+      if(ev[1]==="体魄+2") gainAttr("体魄",2);
+      if(ev[1]==="情报+2") st.info+=2;
+      log(ev[0]+`（银钱-2${ev[1]==="无"?"":"，"+ev[1]}）`);
+    }},
+  jieZaShua:{n:"观看街头杂耍",cost:1,cd:"",
+    run(){
+      const ev=[["喷火表演：表演者口中喷出火焰，引来阵阵惊呼。","无"],["杂技表演：几名艺人轮番展示高难度动作。","无"],["舞剑表演：一名年轻艺人舞剑，动作利落。","才艺+2"],["变戏法：表演者当众变出各种小物件。","无"],["说书先生：说书人讲述一段古代轶事。","学识+2"]][rnd(5)];
+      if(ev[1]==="才艺+2") gainAttr("才艺",2);
+      if(ev[1]==="学识+2") gainAttr("学识",2);
+      log(ev[0]+(ev[1]==="无"?"":`（${ev[1]}）`));
+    }},
+  jieWen:{n:"闲逛听闻",cost:1,cd:"",
+    run(){
+      st.info+=2;
+      const t=["某户人家近日正在筹备婚事。","某家商铺最近换了东家。","最近城中流行某种新奇玩意。","某户人家的下人似乎闹出了事情。","某位年轻才子近日颇受关注。"][rnd(5)];
+      log(t+"（情报+2）");
+      if(st.info>=20&&rnd(100)<20){ st.info+=2; log("你多听了一会儿，听出了些门道。（情报+2）","good"); }
+    }},
+  streetWander:{n:"随意闲逛",cost:1,cd:"",run(){ rollSpot(SPOTS.dajie); }},
+  xiangWalk:{n:"巷中漫步",cost:1,cd:"",run(){ rollSpot(SPOTS.fuxiang); }},
+  xiangVisit:{n:"登门拜访",cost:1,cd:"",noCount:true,
+    check(){ const met=LOVERS.filter(l=>st.flags["met_"+l.id]); return met.length?null:"情缘未至——府巷的门户，还没有为你敞开。"; },
+    run(){
+      const met=LOVERS.filter(l=>st.flags["met_"+l.id]);
+      stageModal("府巷 · 登门拜访","你想去见的人，就住在这条巷子里。",[
+        ...met.map(l=>({n:"拜访 "+l.n,run(){ addFav(l.fav,2); countEvent(); trySpecial("fuxiang_"+l.id); log(`你拜访了${l.n}。（${l.n}好感+2）`,"good"); }})),
+        {n:"离开（不消耗行动）",run(){}}
+      ]);
+    }},
+  streetShop:{n:"逛街购物",cost:1,cd:"",
+    run(){
+      stageModal("大街 · 商铺","青石街两侧铺子一家挨着一家，今日进哪家？",[
+        {n:"点心铺",run(){ showShopModal("dimsum"); }},
+        {n:"杂货铺",run(){ showShopModal("grocery"); }},
+        {n:"茶铺",run(){ showShopModal("tea"); }},
+        {n:"衣料铺",run(){ showShopModal("clothshop"); }},
+        {n:"饰品铺",run(){ showShopModal("jewelshop"); }},
+        {n:"书肆",run(){ showShopModal("books"); }}
+      ]);
+    }},
+  pawnShop:{n:"旧物货架",cost:1,cd:"",run(){ showShopModal("pawn"); }},
+  medShop:{n:"药材商店",cost:1,cd:"",run(){ showShopModal("med"); }},
+  incense:{n:"上香祈福",cost:1,cd:"",noCount:true,
+    check(){ return st.money<2?"香火钱要2两。":null; },
+    run(){
+      st.luckIdx=st.year*12+st.month;
+      stageModal("城隍庙 · 上香祈福","香烟缭绕，你跪在蒲团上，要许什么愿？（香火钱2两）",[
+        {n:"为自己祈福（香火钱2两）",run(){ if(st.money<2){log("银钱不够。","bad");return;} st.money-=2; gainAttr("威望",2); countEvent(); trySpecial("chenghuang"); log("希望往后诸事顺遂。（威望+2）","good"); }},
+        {n:"为小娘祈福（香火钱2两）",run(){ if(st.money<2){log("银钱不够。","bad");return;} st.money-=2; addFav("liu",2); countEvent(); trySpecial("chenghuang"); log("希望小娘身体安康。（母亲好感+2）","good"); }},
+        {n:"为家人祈福（香火钱2两）",run(){ if(st.money<2){log("银钱不够。","bad");return;} st.money-=2; countEvent(); trySpecial("chenghuang"); log("希望府中之人平安顺遂。"); }},
+        {n:"为前程祈福（香火钱2两）",run(){ if(st.money<2){log("银钱不够。","bad");return;} st.money-=2; gainAttr("学识",2); countEvent(); trySpecial("chenghuang"); log("希望日后能有所成就。（学识+2）","good"); }},
+        {n:"不许具体的愿（香火钱2两）",run(){ if(st.money<2){log("银钱不够。","bad");return;} st.money-=2; gainAttr("心机",2); countEvent(); trySpecial("chenghuang"); log("只求心安，不问结果。（心机+2）","good"); }},
+        {n:"离开（不消耗行动）",run(){}}
+      ]);
+    }},
+  qiuQian:{n:"抽签求卦",cost:1,cd:"",
+    check(){ return st.money<3?"求签要3两香火钱。":null; },
+    run(){
+      st.money-=3;
+      const r=rnd(100);
+      const s=r<5?["特殊签","签文似乎暗藏深意。",null]:r<25?["上上签","云开月明，诸事渐顺。","威望+2"]:r<50?["上签","春风得意，所求可期。",null]:r<75?["中签","守得云开，静待时机。",null]:["下签","行事谨慎，切莫急进。",null];
+      if(s[0]==="上上签") gainAttr("威望",2);
+      st.lastSign=s[0];
+      if(s[0]==="特殊签"){
+        st.flags.specialSign=true;
+        if(!st.flags.story9Given){ st.flags.story9Given=true; bagAdd("story_009"); log(`你抽到一支${s[0]}——「${s[1]}」（解锁特殊剧情线索，得「特殊签文」×1，不可出售典当）`,"dim"); }
+        else log(`你抽到一支${s[0]}——「${s[1]}」（特殊签文已在包中，不重复发放）`,"dim");
+      }
+      else log(`你抽到一支${s[0]}——「${s[1]}」`+(s[2]?`（${s[2]}）`:""));
+      trySpecial("chenghuang");
+    }},
+  jieQian:{n:"求签解签",cost:1,cd:"",
+    check(){ if(!st.lastSign)return "你还没抽过签，解什么签呢？"; return st.money<2?"解签要2两香火钱。":null; },
+    run(){
+      st.money-=2;
+      const t={"上上签":"先生笑言，近期或有喜事。","上签":"先生劝你继续耐心等待。","中签":"先生说，凡事不可操之过急。","下签":"先生提醒你，谨慎行事。","特殊签":"先生看过签文后，神色略有变化，只说你心中自有答案。"}[st.lastSign]||"先生看了半天，没说出个所以然。";
+      log(t+"（银钱-2）");
+      trySpecial("chenghuang");
+    }},
+  miaoHui:{n:"参观庙会",cost:1,cd:"",
+    check(){ return (st.month===1||st.month===2)?null:"庙会只在每年正月开到二月，眼下没有开。"; },
+    run(){
+      const ev=[["猜灯谜：你猜中了一道灯谜。","学识+2"],["投壶：你尝试投壶，成绩尚可。","无"],["赏花灯：各色花灯挂满庙前。","无"],["听民间故事：老人讲述城中流传的旧故事。","学识+2"]][rnd(4)];
+      if(ev[1]==="学识+2") gainAttr("学识",2);
+      log(ev[0]+(ev[1]==="无"?"":`（${ev[1]}）`));
+      trySpecial("chenghuang");
+    }},
+  miaoTan:{n:"庙会祈福摊",cost:1,cd:"",
+    check(){ return (st.month===1||st.month===2)?null:"庙会只在每年正月开到二月，眼下没有开。"; },
+    run(){ showShopModal("futan"); }}
+};
+
+/* ===== 府内地图剧情数据（府内地图.docx 实装） ===== */
+const SPOTS={
+/* ---------- 花园 ---------- */
+garden:{
+  plain:"你在园中走了半晌，花开得正好，却也没什么特别的事。",
+  normal:[
+    {season:"春",t:"园中的海棠开得正好，微风拂过，花瓣落了你满肩。你驻足赏了一会儿，心情也跟着明朗起来。（容貌+2）",fx(){gainAttr("容貌",2);}},
+    {season:"春",t:"花丛间飞舞着几只彩蝶，你一时兴起，提着裙摆追了几步，却始终没能捉住。身旁的丫鬟见状，忍不住笑出了声。（体魄+2）",fx(){gainAttr("体魄",2);}},
+    {season:"夏",t:"荷塘里莲叶田田，蝉鸣声声。你在亭中坐了一会儿，摘了颗莲蓬尝鲜，清甜的莲子驱散了几分暑意。（体魄+2）",fx(){gainAttr("体魄",2);}},
+    {season:"夏",t:"午后天气闷热，你寻了处树荫乘凉。偶有清风穿过枝叶，带来阵阵凉意，不知不觉竟有些困了。（压力-2）",fx(){st.pressure=Math.max(0,st.pressure-2);}},
+    {season:"秋",t:"桂花开了，满园都是甜香。你摘了些花瓣，打算带回去做香囊，路过的丫鬟见了，也笑着向你讨了几朵。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {season:"秋",t:"园中落叶渐多，你捡起一片形状漂亮的枫叶，夹进随身携带的书册里。寻常日子，倒也有些小趣味。（学识+2）",fx(){gainAttr("学识",2);}},
+    {season:"冬",t:"昨夜落了雪，园中的红梅却开得正盛。你折了一枝梅花带回房中，插在花瓶里，屋子顿时多了几分生气。（容貌+2）",fx(){gainAttr("容貌",2);}},
+    {season:"冬",t:"园中积雪未消，你与身边的丫鬟一时兴起，堆了个小雪人。虽然冻得手指发红，却也玩得十分尽兴。（体魄+2）",fx(){gainAttr("体魄",2);}}
+  ],
+  special:[
+    {id:"gy_fu",cond:()=>curAge()>=13&&isDay(),
+     steps:()=>{const fl={春:"海棠",夏:"荷花",秋:"桂花",冬:"梅花"}[season(st.month)];return[
+      {name:"花园 · 庭中偶遇",who:"",text:tx("午后，你正在花园中赏花，远远瞧见一道熟悉的身影从月洞门外走来。")},
+      {name:"花园 · 庭中偶遇",who:"",text:tx("竟是父亲X敬言。他似乎刚从外院回来，身旁只跟着一名小厮。见你站在花树下，脚步稍稍一顿。")},
+      {name:"花园 · 庭中偶遇",who:"",text:"「怎么一个人在这里？」你上前行礼。"},
+      {name:"花园 · 庭中偶遇",who:"",text:tx("父亲看了看你，又看了看旁边开得正好的"+fl+"。「今年的花开得不错，你倒是有闲情。」他的语气听不出喜怒，倒像是随口一问。你忽然意识到，自己似乎已经有些日子没有与父亲单独说过话了。")}
+     ];},
+     choices:[
+      {n:"A. 笑着回答：「女儿觉得花园景致甚好，便出来走走。」",run(){ addFav("fu",2); log("父亲随口称赞几句，气氛轻松。（父亲好感+2）","good"); }},
+      {n:"B. 主动提起近日读过的书，向父亲请教其中不解之处。",run(){ addFav("fu",2); gainAttr("学识",5); st.flags.fa_study=true; log("父亲对你的学业多问了几句，愿意与你谈论书中内容。（父亲好感+2，学识+5）","good"); }},
+      {n:"C. 低头回答：「女儿只是随意走走，不敢打扰父亲。」",run(){ log("父亲点点头，没有多留，随后离开。"); }}
+     ]},
+    {id:"gy_mingyu",cond:()=>curAge()>=13&&season(st.month)==="春"&&isAfternoon(),
+     steps:[
+      {name:"花园 · 落花为笺",who:"",text:tx("春日午后，海棠花开得正盛。你刚走到花树旁，便瞧见长姐X明玉正坐在树下，手里拿着一本诗集。")},
+      {name:"花园 · 落花为笺",who:"",text:"几片花瓣落在书页间，她伸手拈起一片，似乎正在思量什么。见你过来，她合上书册，笑道：「你也来赏花？」你点点头，在她身旁站定。"},
+      {name:"花园 · 落花为笺",who:"",text:"她看了看满树海棠，忽然问道：「你觉得这花好看，还是院里的玉兰好看？」这问题问的你有些疑惑。你认真想了想，一时竟不知该如何回答。"}
+     ],
+     choices:[
+      {n:"A. 「海棠娇艳，春日里瞧着最是好看。」",run(){ addFav("mingyu",2); st.qizhi+=1; log("长姐笑着点头，说自己也喜欢海棠，与你多聊了几句。（长姐好感+2，气质+1）","good"); }},
+      {n:"B. 「玉兰清雅，我倒更喜欢玉兰。」",run(){ addFav("mingyu",2); log("长姐略有些意外，随后与你谈起玉兰的花期与香气。（长姐好感+2）","good"); }},
+      {n:"C. 「各有各的好，倒不好分出高低。」",run(){ addFav("mingyu",1); gainAttr("心机",1); log("长姐轻笑一声，未多言语，随后邀你一同赏花。（长姐好感+1，心机+1）","good"); }}
+     ]},
+    {id:"gy_mingheng",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"花园 · 树下拾书",who:"",text:"你沿着花园小径走着，忽然瞧见石凳旁落着一本书。书页被风吹得翻动，封面上还沾了一片枯叶。"},
+      {name:"花园 · 树下拾书",who:"",text:"你弯腰将书拾起，正准备看看是谁落下的，便听见身后传来一道声音：「那是我的书。」你回头，发现是长兄X明珩。"},
+      {name:"花园 · 树下拾书",who:"",text:"他走上前来，接过书册，随手翻了翻，见书页没有损坏，才将它收好。「多谢了。」他说完便要离开，走出几步，却又停下来。「你识字吗？」你不由得一愣。"}
+     ],
+     choices:[
+      {n:"A. 「自然识得，平日里也会读些书。」",run(){ addFav("mingheng",2); gainAttr("学识",1); log("长兄有些意外，随口问了你几个简单的问题。（长兄好感+2，学识+1）","good"); }},
+      {n:"B. 「识得一些，只是读得不多。」",run(){ addFav("mingheng",1); log("长兄点点头，说读书贵在坚持，并未多言。（长兄好感+1）"); }},
+      {n:"C. 「长兄若有闲暇，不如教我读书？」",run(){ addFav("mingheng",2); gainAttr("学识",1); st.flags.mingheng_book_promise=true; log("长兄看了你一眼，略作思索后答应改日寻一本适合你的书。（长兄好感+2，学识+1）","good"); }}
+     ]},
+    {id:"gy_wang",cond:()=>curAge()>=14&&season(st.month)==="春"&&isMorning(),
+     steps:[
+      {name:"花园 · 一枝芍药",who:"",text:"花园里的芍药开了，几个丫鬟正忙着修剪花枝。你走近时，恰好瞧见王氏站在花圃旁，身边的婆子正向她回禀花木的养护情况。"},
+      {name:"花园 · 一枝芍药",who:"",text:"王氏听完，转头瞧见了你。「你倒是有兴致，今日也来赏花？」你沉默地向她行礼。"},
+      {name:"花园 · 一枝芍药",who:"",text:"她看了看花圃，随口道：「这几株芍药养了许久，过几日府中有客来访，正好可以剪几枝插瓶。」说罢，她注意到你手中拿着一枝刚刚拾起的落花。「喜欢花是好事，只是这园子里的花木也有花木的规矩，莫要随意折损了。」她语气平淡，听不出是在责备，还是在教导你。"}
+     ],
+     choices:[
+      {n:"A. 「母亲教诲的是，女儿记下了。」",run(){ addFav("wang",2); gainAttr("威望",1); log("王氏点点头，认为你知晓礼数，随后让婆子继续做事。（王氏好感+2，威望+1）","good"); }},
+      {n:"B. 「女儿方才只是拾了一枝落花，并未折损花木。」",run(){ gainAttr("心机",1); log("王氏看了你一眼，倒也没有追究，只说往后留心便是。（心机+1）"); }},
+      {n:"C. 「母亲喜欢芍药吗？女儿也觉得这花开得极好。」",run(){ addFav("wang",1); gainAttr("学识",1); log("王氏淡淡一笑，与你说了几句花木养护的事情。（王氏好感+1，学识+1）","good"); }}
+     ]}
+  ]
+},
+/* ---------- 廊亭 ---------- */
+langting:{
+  plain:"你在廊亭里坐了片刻，风从檐下过，没什么事发生。",
+  normal:[
+    {t:"午后忽然下起雨来，你便在廊亭中暂避。雨滴落在瓦檐上，远处的花木笼着一层薄雾，倒别有一番景致。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"天气晴好，你倚着栏杆吹风，恰好看见几只麻雀落在廊檐上。你静静看了一会儿，心情舒畅不少。（体魄+2）",fx(){gainAttr("体魄",2);}},
+    {t:"路过廊亭时，恰好遇见一名丫鬟端着茶水。她见你走来，连忙行礼，又替你倒了一盏温茶。（威望+2）",fx(){gainAttr("威望",2);}},
+    {t:"廊亭角落里落着一方绣帕，边角绣着一朵小小的兰花。你将它拾起，交给附近的丫鬟，请她帮忙寻找失主。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"你无意间发现廊柱旁的木牌上刻着几句诗词，字迹工整，似乎是府中某位公子留下的。你驻足看了片刻，默默记下其中两句。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"雨后的廊亭有些湿滑，你小心地避开青苔，沿着干燥的地方慢慢走过。身边的丫鬟见状，笑着提醒你往后要多留心脚下。（心机+2）",fx(){gainAttr("心机",2);}}
+  ],
+  special:[
+    {id:"lt_fu",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"廊亭 · 父亲的叮嘱",who:"",text:tx("你正在廊亭中歇息，忽然听见身后传来脚步声。回头一看，竟是父亲X敬言。他似乎正要去前院，见你独自坐着，便停下脚步。")},
+      {name:"廊亭 · 父亲的叮嘱",who:"",text:"「在这里做什么？」你起身行礼。父亲看了一眼廊外湿润的石阶，随口道：「近来雨水多，地上湿滑，出门时仔细些，莫要摔着了。」"}
+     ],
+     choices:[
+      {n:"A. 「多谢父亲关心，女儿会留心的。」",run(){ addFav("fu",2); log("父亲点头，神色稍缓。（父亲好感+2）","good"); }},
+      {n:"B. 「父亲今日公务繁忙吗？」",run(){ addFav("fu",1); gainAttr("学识",2); log("父亲与你简单说了几句近日的事情。（父亲好感+1，学识+2）","good"); }},
+      {n:"C. 「女儿只是出来走走，并无要紧事。」",run(){ log("父亲没有多问，嘱咐你早些回去。"); }}
+     ]},
+    {id:"lt_mingyu",cond:()=>curAge()>=13&&isAfternoon(),
+     steps:[
+      {name:"廊亭 · 长姐的心事",who:"",text:tx("你经过廊亭时，瞧见长姐X明玉正独自坐在栏边。她手里拿着一张花笺，似乎正在出神。")},
+      {name:"廊亭 · 长姐的心事",who:"",text:"听见你的脚步声，她很快将花笺收了起来，笑着招呼你过去。「今日怎么有空到这里来？」你在她身旁坐下，发现她今日似乎比往常安静了些。"}
+     ],
+     choices:[
+      {n:"A. 「长姐方才在看什么？」",run(){ addFav("mingyu",2); gainAttr("才艺",1); log("长姐将花笺递给你看，原来是一首尚未写完的诗。（长姐好感+2，才艺+1）","good"); }},
+      {n:"B. 「长姐今日似乎有些心事。」",run(){ addFav("mingyu",2); gainAttr("心机",2); log("她轻轻笑了笑，说只是想起了一些旧事。（长姐好感+2，心机+2）","good"); }},
+      {n:"C. 「我来陪长姐坐一会儿。」",run(){ addFav("mingyu",2); log("你没有继续追问，两人闲聊了许久。（长姐好感+2）","good"); }}
+     ]},
+    {id:"lt_mingheng",cond:()=>curAge()>=13&&["春","夏","秋"].includes(season(st.month))&&st.weather==="雨",
+     steps:[
+      {name:"廊亭 · 长兄借伞",who:"",text:"廊外下起了雨，你正站在檐下看雨，忽然瞧见长兄X明珩从另一侧走来。他手中拿着一把油纸伞，见你站在原地，便问道：「怎么还不回去？」"},
+      {name:"廊亭 · 长兄借伞",who:"",text:"你看了眼外头的雨势，答道：「雨下得急，一时走不了。」他看了看手中的伞，略作思索。「我正好有伞，你若要回去，便先拿去用吧。」"}
+     ],
+     choices:[
+      {n:"A. 「多谢长兄，那我便不客气了。」",run(){ addFav("mingheng",2); gainAttr("心机",2); log("长兄将伞递给你，自己转身走向另一侧。（长兄好感+2，心机+2）","good"); }},
+      {n:"B. 「不必了，长兄也要用伞。」",run(){ addFav("mingheng",1); gainAttr("威望",2); log("长兄笑了笑，说自己还有备用的伞。（长兄好感+1，威望+2）","good"); }},
+      {n:"C. 「长兄陪我走一段路可好？」",run(){ addFav("mingheng",2); log("长兄略微一顿，随后点头。两人撑着伞沿廊而行。（长兄好感+2）","good"); }}
+     ]},
+    {id:"lt_servant",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"廊亭 · 传错的话",who:"",text:"你经过廊亭时，听见两个丫鬟正在低声说话。「方才管事婆子让我去正房送东西，我却听成了东厢房，险些误了差事。」「你这记性，若是叫主子知道了，可少不了一顿责罚。」"},
+      {name:"廊亭 · 传错的话",who:"",text:"两人说着说着，忽然瞧见了你，连忙停下话头。其中一个丫鬟上前行礼，神色略有些紧张。「姑娘安好。」"}
+     ],
+     choices:[
+      {n:"A. 并未言语，随意点了点头",run(){ st.servFav+=2; gainAttr("威望",2); log("丫鬟松了口气，连忙离去。（下人好感+2，威望+2）","good"); }},
+      {n:"B. 「既然容易记错，往后便将差事记在纸上。」",run(){ st.servFav+=1; gainAttr("学识",2); log("丫鬟觉得你说得有理，认真记下了。（下人好感+1，学识+2）","good"); }},
+      {n:"C. 「府中差事繁多，确实不容易。」",run(){ st.servFav+=2; log("丫鬟与你闲聊了几句，提起最近府中事务不少。（下人好感+2）","good"); }}
+     ]}
+  ]
+},
+/* ---------- 书房 ---------- */
+shufang:{
+  plain:"你翻了会儿书，没什么特别的事。",
+  normal:[
+    {t:"桌上摊着一本旧书，你随手翻了几页，发现其中有不少有趣的故事。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"砚台里的墨尚未干透，你取过纸张练了几个字，写得比昨日工整些。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"书架上的书册摆放得有些凌乱，你花了些时间重新整理。"},
+    {t:"清晨阳光落在书页上，你读了几段文章，心中颇觉宁静。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"长兄正在书房翻阅书籍，见你进来，便问你近日读了什么书。（长兄好感+2）",fx(){addFav("mingheng",2);}},
+    {t:"桌上放着父亲批注过的文章，你仔细看了看那些批注，颇有收获。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"夜里灯火微亮，你照着书上的文章抄写了一段，手腕虽酸，却也练得了字。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"你在一本书里发现一张旧书签，上面写着一句颇有意味的话。（学识+2）",fx(){gainAttr("学识",2);}}
+  ],
+  special:[
+    {id:"sf_fu",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"书房 · 父亲考校",who:"",text:tx("父亲见你在书房读书，便放下手中的文章，随口问道：「近日读了些什么？可有什么心得？」")}
+     ],
+     choices:[
+      {n:"A. 如实说出近日读过的书。",run(){ addFav("fu",2); gainAttr("学识",2); log("父亲听后点了点头，与你谈起书中内容。（父亲好感+2，学识+2）","good"); }},
+      {n:"B. 将自己不懂的地方说出来，请父亲指点。",run(){ addFav("fu",2); gainAttr("学识",4); log("父亲拿过书册，耐心为你讲解了一番。（父亲好感+2，学识+4）","good"); }},
+      {n:"C. 说自己还未读出什么心得，愿继续用功。",run(){ addFav("fu",2); log("父亲看了你一眼，嘱咐你读书切莫急于求成。（父亲好感+2）","good"); }}
+     ]},
+    {id:"sf_mingheng",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"书房 · 长兄授课",who:"",text:tx("你对着书页看了许久，仍有一处不甚明白。X明珩恰好经过，见你眉头微蹙，便停下脚步。「可是遇上什么难处了？」")}
+     ],
+     choices:[
+      {n:"A. 请他替自己讲解。",run(){ addFav("mingheng",2); gainAttr("学识",4); log("长兄搬来一张椅子，细细为你讲了一遍。（长兄好感+2，学识+4）","good"); }},
+      {n:"B. 先说说自己的理解，请他指正。",run(){ addFav("mingheng",2); gainAttr("学识",2); log("长兄听完你的想法，略作思索，随后补充了几句。（长兄好感+2，学识+2）","good"); }},
+      {n:"C. 谢过长兄，不再打扰他。",run(){ addFav("mingheng",2); log("长兄笑了笑，临走前将手中的书留给了你。（长兄好感+2）","good"); }}
+     ]},
+    {id:"sf_fu_mh",cond:()=>curAge()>=14&&isDay(),
+     steps:[
+      {name:"书房 · 父子论学",who:"",text:tx("你进书房时，父亲正与长兄谈论一篇文章。二人各执一词，桌上还摊着几本书。见你进来，父亲问道：「你读过这篇文章么？」")}
+     ],
+     choices:[
+      {n:"A. 摇摇头，安静在旁听着。",run(){ gainAttr("学识",2); log("你听二人谈论文章，许多从前不曾留意的地方也渐渐明白了。（学识+2）","good"); }},
+      {n:"B. 说出自己的看法。",run(){ addFav("fu",2); gainAttr("学识",2); log("父亲与长兄都听了你的话，父亲还就其中一处与你细细讨论。（父亲好感+2，学识+2）","good"); }},
+      {n:"C. 向长兄询问其中不懂的地方。",run(){ addFav("mingheng",2); gainAttr("学识",2); log("长兄将话题转向你，耐心解释了一番。（长兄好感+2，学识+2）","good"); }}
+     ]},
+    {id:"sf_books",cond:()=>curAge()>=15&&isDay(),
+     steps:[
+      {name:"书房 · 父亲的藏书",who:"",text:"你在书架前寻找书籍，父亲见状，指了指靠里的几册书。「那些是我年轻时读过的，你若有兴趣，也可以拿去看看。」"}
+     ],
+     choices:[
+      {n:"A. 选一本自己感兴趣的书。",run(){ addFav("fu",2); gainAttr("学识",2); log("你挑了一本带回桌前，翻阅起来。（父亲好感+2，学识+2）","good"); }},
+      {n:"B. 请父亲替自己推荐。",run(){ addFav("fu",2); gainAttr("学识",2); log("父亲思索片刻，挑了一本适合你眼下阅读的书。（父亲好感+2，学识+2）","good"); }},
+      {n:"C. 暂时不借，先读完手边的书。",run(){ addFav("fu",2); log("父亲没有勉强，只嘱咐你读书贵在持之以恒。（父亲好感+2）","good"); }}
+     ]}
+  ]
+},
+/* ---------- 厨房 ---------- */
+chufang:{
+  plain:"你在厨房站了会儿，帮不上什么忙，便退了出来。",
+  normal:[
+    {t:"厨房里正蒸着新米饭，热气混着米香飘出来。你站了一会儿，竟有些饿了。"},
+    {t:"厨娘今日买了些新鲜蔬菜，你瞧着颜色鲜嫩，忍不住多看了几眼。"},
+    {t:"厨娘刚蒸好一笼糕点，见你经过，便拿了一块给你尝鲜。"},
+    {t:"小丫鬟忙不过来，你顺手帮着添了几根柴火。灶火烧得旺，屋里也暖和起来。（体魄+2）",fx(){gainAttr("体魄",2);}},
+    {t:"案板上摆着几样不常见的食材，你向厨娘问了名字和做法。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"你试着切了几片菜，起初厚薄不一，慢慢才有些样子。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"厨娘一边择菜，一边与你说起近日采买的趣事，你听得津津有味。"}
+  ],
+  special:[
+    {id:"cf_snack",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"厨房 · 厨娘的拿手点心",who:"",text:"你来到厨房时，厨娘正忙着做一笼新点心。见你站在一旁，她笑着问：「姑娘可要尝尝？这是我新琢磨出来的做法。」"}
+     ],
+     choices:[
+      {n:"A. 夸赞点心味道不错。",run(){ addFav("zhang",2); gainAttr("体魄",2); bagAdd("food_003"); log("厨娘听了很是高兴，又给你装了几块。（厨娘好感+2，体魄+2，时令糕点×1）","good"); }},
+      {n:"B. 请教点心的做法。",run(){ gainAttr("才艺",2); addFav("zhang",2); log("厨娘细细说了用料和火候，你认真记下。（才艺+2，厨娘好感+2）","good"); }},
+      {n:"C. 问她平日还会做些什么点心。",run(){ gainAttr("学识",2); log("厨娘与你说起几样拿手吃食，你听得颇有兴致。（学识+2）"); }}
+     ]},
+    {id:"cf_cook",cond:()=>curAge()>=14&&isDay(),
+     steps:[
+      {name:"厨房 · 掌灶尝试",who:"",text:"你看着厨娘在灶前忙碌，忽然也想试着做一道简单的吃食。厨娘见你来了兴致，便腾出一处灶台。"}
+     ],
+     choices:[
+      {n:"A. 跟着厨娘学做糕点。",run(){ gainAttr("才艺",2); addFav("zhang",2); log("你照着步骤揉面、调馅，虽不算熟练，总算做出了一小碟。（才艺+2，厨娘好感+2）","good"); }},
+      {n:"B. 亲自尝试一道家常菜。",run(){ gainAttr("才艺",2); addFav("zhang",2); log("你仔细掌握火候，最后做出的菜虽不惊艳，倒也能入口。（才艺+2，厨娘好感+2）","good"); }},
+      {n:"C. 只在一旁观摩学习。",run(){ gainAttr("学识",2); log("你留意厨娘处理食材和调味的手法，默默记在心里。（学识+2）"); }}
+     ]},
+    {id:"cf_meal",cond:()=>curAge()>=14&&isDay(),
+     steps:[
+      {name:"厨房 · 膳食份例",who:"",text:"厨房正在分送各房膳食，你见几名下人来回核对份例，似乎有些忙乱。管事婆子见你停下脚步，便解释了几句。"}
+     ],
+     choices:[
+      {n:"A. 仔细听她讲各房的份例规矩。",run(){ gainAttr("学识",2); log("你将其中的门道记在心里，对府中日常事务多了几分了解。（学识+2）","good"); }},
+      {n:"B. 问她若是份例有误，该如何处理。",run(){ gainAttr("心机",2); log("管事婆子告诉你应先核对账目，再向管事禀报。（心机+2）","good"); }},
+      {n:"C. 不多过问，礼貌告辞。",run(){ gainAttr("威望",2); log("你没有插手厨房事务，只道了声辛苦。（威望+2）","good"); }}
+     ]},
+    {id:"cf_soup",cond:()=>curAge()>=13&&season(st.month)==="冬",
+     steps:[
+      {name:"厨房 · 一碗热汤",who:"",text:"冬日寒冷，厨房里煮着一锅热汤。你进来时，正巧看见厨娘给忙碌的下人盛了一碗，叫他们趁热喝了再做事。"}
+     ],
+     choices:[
+      {n:"A. 夸厨娘心细。",run(){ addFav("zhang",2); gainAttr("心机",2); log("厨娘笑着说，冬日里做事辛苦，喝口热汤也是应该的。（厨娘好感+2，心机+2）","good"); }},
+      {n:"B. 也给身边的小丫鬟盛一碗。",run(){ gainAttr("威望",2); st.servFav+=2; log("小丫鬟接过热汤，连声向你道谢。（威望+2，下人好感+2）","good"); }},
+      {n:"C. 向厨娘请教汤的做法。",run(){ gainAttr("学识",2); log("厨娘告诉你几味食材的搭配，你认真记了下来。（学识+2）"); }}
+     ]}
+  ]
+},
+/* ---------- 正房 ---------- */
+zhengfang:{
+  plain:"你依礼问安，坐了片刻便退下了。",
+  normal:[
+    {t:"你依例来到正房请安，王氏正坐在窗边喝茶，见你来了，便让你坐下说话。"},
+    {t:"王氏正在品茶，屋中茶香清淡。你陪着坐了一会儿，听她说了几句府中琐事。"},
+    {t:"桌上放着几匹新送来的衣料，颜色各异。你看了几眼，便记住了几种搭配。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"正房新换了一只花瓶，样式雅致。你留意到瓶中花枝的摆法也与从前不同。"},
+    {t:"一名婆子进来回禀近日的杂事，你在一旁听着，渐渐熟悉府中规矩。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"丫鬟正忙着奉茶，你顺手接过茶盏递到王氏手边，举止得体。（威望+2）",fx(){gainAttr("威望",2);}},
+    {t:"屋内忽然传来茶盏碎裂的声音，丫鬟匆匆进去收拾，你只当没听见。（心机+2）",fx(){gainAttr("心机",2);}},
+    {t:"王氏见你行礼时衣袖稍乱，便提醒你整理仪容。你依言记下。（容貌+2）",fx(){gainAttr("容貌",2);}}
+  ],
+  special:[
+    {id:"zf_late",cond:()=>curAge()>=13&&isMorning(),
+     steps:[
+      {name:"正房 · 请安迟了",who:"",text:"你来到正房请安时，王氏已经用过了茶。她抬眼看你，语气平淡：「姑娘如今倒是忙，连请安的时辰也记不住了？」"}
+     ],
+     choices:[
+      {n:"A. 立即低头认错，解释自己耽搁了。",run(){ gainAttr("威望",-2); log("王氏并未追问，只让你往后记住规矩。（威望-2）","bad"); }},
+      {n:"B. 说明路上遇到些事情，并非有意迟来。",run(){ gainAttr("心机",2); log("王氏听罢，淡淡道：「既如此，下回便早些出门。」（心机+2）","good"); }},
+      {n:"C. 不作辩解，安静听候训示。",run(){ gainAttr("体魄",2); log("王氏见你不再多言，便挥手让你退下。（体魄+2）","good"); }}
+     ]},
+    {id:"zf_cloth",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"正房 · 衣料之争",who:"",text:"嬷嬷正在整理新送来的衣料，你恰好经过。王氏看了看你身上的旧衣，忽然道：「这些料子倒也不差，只是你年纪尚小，穿得素净些才好。」"}
+     ],
+     choices:[
+      {n:"A. 顺从地表示自己并不挑剔。",run(){ addFav("wang",2); log("王氏满意地点头，吩咐嬷嬷将衣料收好。（王氏好感+2）","good"); }},
+      {n:"B. 轻声询问，是否能留一匹做冬衣。",run(){ addFav("wang",-5); gainAttr("心机",2); log("王氏看了你一眼，最终只让嬷嬷挑一匹寻常料子给你。（王氏好感-5，心机+2）","bad"); }},
+      {n:"C. 不再提衣料之事，转而称赞正房布置雅致。",run(){ gainAttr("心机",2); log("王氏没有接话，挥挥手让你退下了。（心机+2）","good"); }}
+     ]},
+    {id:"zf_mama",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"正房 · 嬷嬷的提醒",who:"",text:"王氏身边的嬷嬷将你叫到一旁，低声道：「姑娘往后在府中行事，可要多留心些。主母面前，什么话该说，什么话不该说，总要有分寸。」"}
+     ],
+     choices:[
+      {n:"A. 恭敬应下，表示自己会记住。",run(){ gainAttr("威望",2); log("嬷嬷见你态度恭顺，便不再多言。（威望+2）","good"); }},
+      {n:"B. 询问自己近日是否有哪里做得不妥。",run(){ gainAttr("心机",2); log("嬷嬷避重就轻地说了几句，你却察觉这番提醒并非无缘无故。（心机+2）","good"); }},
+      {n:"C. 不多追问，只道谢离开。",run(){ gainAttr("心机",2); log("你没有给对方留下更多话柄。（心机+2）","good"); }}
+     ]},
+    {id:"zf_food",cond:()=>curAge()>=14&&isDay(),
+     steps:[
+      {name:"正房 · 膳食裁减",who:"",text:"你偶然听见管事婆子回禀各房近日的用度，其中也提到了西厢房。王氏翻着账册，淡淡道：「既然用度紧张，有些不必要的东西便减了吧。」你听出这话似乎与母亲有关。"}
+     ],
+     choices:[
+      {n:"A. 不当面追问，先记下此事。",run(){ gainAttr("心机",2); log("你没有贸然开口，却将账目与用度记在心里。（心机+2）","good"); }},
+      {n:"B. 委婉询问西厢房的份例是否也要调整。",run(){ log("王氏抬眼看你：「府中自有府中的安排，姑娘不必操心。」"); }},
+      {n:"C. 直接表示母亲身体不便，希望份例不要削减。",run(){ addFav("wang",-2); gainAttr("威望",2); log("王氏放下账册，提醒你莫要越过规矩。你虽未能改变决定，却没有退缩。（王氏好感-2，威望+2）","bad"); }}
+     ]}
+  ]
+},
+/* ---------- 明玉住所 ---------- */
+mingyu:{
+  plain:"你在长姐房中坐了坐，说了几句闲话便退出来。",
+  normal:[
+    {t:"X明玉正在挑选发簪，见你进来，便拿起一支新簪问你是否好看。"},
+    {t:"X明玉嫌新做的香囊味道太淡，正让丫鬟重新调香。"},
+    {t:"X明玉试穿新衣，叫丫鬟替她整理裙摆，神情颇为满意。"},
+    {t:"X明玉正在绣一方帕子，绣了几针便有些不耐烦，转头吩咐丫鬟替她穿针。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"X明玉正吃着点心，见你来了，随手将一碟糕点推到你面前。（长姐好感+2）",fx(){addFav("mingyu",2);}}
+  ],
+  special:[
+    {id:"my_jewel",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"明玉住所 · 挑选首饰",who:"",text:tx("X明玉坐在妆台前，面前摆着几支新得的发簪。她拿起一支，对着镜子比了比。「你来得正好，快帮我看看，哪支最衬我？」")}
+     ],
+     choices:[
+      {n:"A. 选那支最华丽的金簪。",run(){ addFav("mingyu",2); log("明玉满意地笑了：「还是你眼光好。」（长姐好感+2）","good"); }},
+      {n:"B. 选一支素雅的玉簪。",run(){ addFav("mingyu",-2); log("明玉有些不满：「今日可是新得了首饰，自然要戴些漂亮的。」（长姐好感-2）","bad"); }},
+      {n:"C. 说每支都好看，让她自己决定。",run(){ log("明玉轻哼一声，继续挑选。"); }}
+     ]},
+    {id:"my_dress",cond:()=>curAge()>=14&&isDay(),
+     steps:[
+      {name:"明玉住所 · 衣裳不合心意",who:"",text:tx("X明玉新做的衣裳送到了，她试穿过后却有些不高兴。「这颜色怎么瞧着不如料子好看？我明明交代过要做得鲜亮些。」她转头看向你：「你说，是不是？」")}
+     ],
+     choices:[
+      {n:"A. 顺着她的话，说衣裳确实不够鲜亮。",run(){ addFav("mingyu",2); log("明玉觉得你说到了她心坎上。（长姐好感+2）","good"); }},
+      {n:"B. 说衣裳颜色雅致，倒也别有韵味。",run(){ addFav("mingyu",-2); log("明玉不以为然：「我可不喜欢这样素净的。」（长姐好感-2）","bad"); }},
+      {n:"C. 建议她让裁衣师傅重新修改。",run(){ addFav("mingyu",2); log("明玉觉得这个主意不错，立即吩咐丫鬟去办。（长姐好感+2）","good"); }}
+     ]},
+    {id:"my_quarrel",cond:()=>curAge()>=15&&isAfternoon(),
+     steps:[
+      {name:"明玉住所 · 姐妹间的小别扭",who:"",text:tx("你来到X明玉房中，她正为一件小事与贴身丫鬟置气。见你进来，她便抱怨道：「如今连使唤个人都不顺心，真是烦人。」")}
+     ],
+     choices:[
+      {n:"A. 站在她这边，替她说几句。",run(){ addFav("mingyu",2); log("明玉心情好了些，拉着你坐下说话。（长姐好感+2）","good"); }},
+      {n:"B. 劝她莫要为小事动气。",run(){ addFav("mingyu",-2); log("明玉觉得你在教训她，脸色不大好看。（长姐好感-2）","bad"); }},
+      {n:"C. 不掺和，只陪她坐一会儿。",run(){ log("明玉渐渐消了气，继续摆弄桌上的首饰。"); }}
+     ]}
+  ]
+},
+/* ---------- 明珩住所 ---------- */
+mingheng:{
+  plain:"你在长兄房中略坐了坐，便退了出来。",
+  normal:[
+    {t:"X明珩坐在书案前翻阅书册，见你进来，略一颔首，示意你随意坐。"},
+    {t:"X明珩正在煮茶，见你来了，便让小厮多备一只茶盏。（长兄好感+2）",fx(){addFav("mingheng",2);}},
+    {t:"书架上的书册摆放整齐，你顺手帮忙整理，发现他连书签都按颜色分好了。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"X明珩在窗边练字，笔锋端正有力。你站在一旁看了一会儿，也觉得手痒。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"外头忽然下起雨，X明珩让小厮取来一把伞，递给你带回去。（长兄好感+2）",fx(){addFav("mingheng",2);}}
+  ],
+  special:[
+    {id:"mh_book",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"明珩住所 · 书中疑问",who:"",text:tx("你拿着一本书来到X明珩房中。他放下手中的笔，接过书册看了一眼。「是哪里不明白？」")}
+     ],
+     choices:[
+      {n:"A. 请他详细讲解。",run(){ addFav("mingheng",2); gainAttr("学识",4); log("长兄耐心解释了其中的道理。（长兄好感+2，学识+4）","good"); }},
+      {n:"B. 先说出自己的理解，请他指正。",run(){ addFav("mingheng",2); gainAttr("学识",2); log("他听完你的想法，指出其中两处疏漏。（长兄好感+2，学识+2）","good"); }},
+      {n:"C. 说只是随手翻看，并无疑问。",run(){ log("长兄点点头，将书还给你。"); }}
+     ]},
+    {id:"mh_think",cond:()=>curAge()>=14&&isDay(),
+     steps:[
+      {name:"明珩住所 · 兄长的考量",who:"",text:"长兄正在查看几张写满字的纸笺。见你进来，他将纸笺收好，问道：「若遇上旁人故意刁难，你觉得该如何应对？」"}
+     ],
+     choices:[
+      {n:"A. 当面据理力争。",run(){ gainAttr("威望",2); log("长兄略作思索：「有理自然可以争，但也要看场合。」（威望+2）","good"); }},
+      {n:"B. 暂且忍下，日后再作打算。",run(){ gainAttr("心机",2); log("他点了点头：「能忍一时，也是一种本事。」（心机+2）","good"); }},
+      {n:"C. 表示不愿受气，转身离开。",run(){ gainAttr("体魄",2); log("长兄没有评价，只提醒你有些事情避得了一时，未必避得了一世。（体魄+2）","good"); }}
+     ]},
+    {id:"mh_letter",cond:()=>curAge()>=15&&isDay(),
+     steps:[
+      {name:"明珩住所 · 一封家书",who:"",text:"你进屋时，长兄正看着一封家书。他看完后将信纸收起，神色仍旧平静，只是眉间略有倦意。「今日倒是有些琐事。」"}
+     ],
+     choices:[
+      {n:"A. 询问是否需要帮忙。",run(){ addFav("mingheng",2); log("长兄看了你一眼，淡淡道谢。（长兄好感+2）","good"); }},
+      {n:"B. 不多追问，替他添一盏茶。",run(){ addFav("mingheng",2); log("他接过茶盏，轻声道：「有劳。」（长兄好感+2）","good"); }},
+      {n:"C. 好奇地询问信中写了什么。",run(){ addFav("mingheng",-2); log("长兄将信收好：「是些家中事务，不便多说。」（长兄好感-2）","bad"); }}
+     ]}
+  ]
+},
+/* ---------- 西厢房（母亲+主控房间） ---------- */
+xixiangfang:{
+  plain:"你陪母亲坐了片刻，屋里静悄悄的。",
+  normal:[
+    {t:"母亲将洗好的衣裳晾在窗边，见你来了，便叫你进屋坐坐。"},
+    {t:"母亲替你倒了杯热茶，问你今日在府中过得如何。"},
+    {t:"母亲坐在窗边做针线，你在一旁看了一会儿，也拿起针线试了试。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"院中种着几株寻常花草，母亲正弯腰料理，你便陪她浇了些水。"},
+    {t:"母亲将一件旧衣拆开，打算改成适合你穿的衣裳。（才艺+2）",fx(){gainAttr("才艺",2);}},
+    {t:"屋内飘着淡淡药香，母亲正在看顾炉火，叮嘱你不要靠得太近。"},
+    {t:"母亲问起你近日去了哪些地方，听完后轻轻点头，没有多说什么。"},
+    {t:"你帮母亲整理箱笼，在……（这句在文档里没写完，待补）"}
+  ],
+  special:[
+    {id:"xx_teach",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"西厢房 · 母亲的教导",who:"",text:"母亲正在整理你的衣裳，忽然问道：「今日在府中，可有人为难你？」"},
+      {name:"西厢房 · 母亲的教导",who:"",text:"她抬头看了你一眼，又道：「有些委屈可以暂且忍下，但不能连自己为何受委屈都不知道。」"}
+     ],
+     choices:[
+      {n:"A. 将近日遇到的事情告诉母亲。",run(){ addFav("liu",2); gainAttr("心机",2); log("母亲听完，替你理了理衣襟。（母亲好感+2，心机+2）","good"); }},
+      {n:"B. 说自己能够应付，不想让她担心。",run(){ addFav("liu",2); gainAttr("威望",2); log("母亲没有追问，只轻声道：「凡事量力而行。」（母亲好感+2，威望+2）","good"); }},
+      {n:"C. 说自己不愿再受任何人的气。",run(){ addFav("liu",2); gainAttr("体魄",2); log("母亲沉默片刻：「有骨气是好事，但也要有护住自己的本事。」（母亲好感+2，体魄+2）","good"); }}
+     ]},
+    {id:"xx_sew",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"西厢房 · 一针一线",who:"",text:"母亲正在缝补一件衣裳，见你进来，便将针线筐推到你面前。「坐下吧，我教你几针。日后若遇上急事，至少能自己料理。」"}
+     ],
+     choices:[
+      {n:"A. 认真跟着母亲学习。",run(){ addFav("liu",2); gainAttr("才艺",4); log("母亲耐心教你如何走针。（母亲好感+2，才艺+4）","good"); }},
+      {n:"B. 请母亲替你做完。",run(){ addFav("liu",2); log("母亲看了你一眼，仍接过衣裳继续缝补。（母亲好感+2）","good"); }},
+      {n:"C. 说自己想学些别的本事。",run(){ addFav("liu",2); gainAttr("学识",2); log("母亲点头：「也好，女儿家不该只会针线。」（母亲好感+2，学识+2）","good"); }}
+     ]},
+    {id:"xx_box",cond:()=>curAge()>=14&&isDay(),
+     steps:[
+      {name:"西厢房 · 母亲的旧物",who:"",text:"你帮母亲整理箱笼时，发现一只保存得很好的旧木盒。母亲看见后，伸手将木盒合上。「那是我年轻时留下的东西，不必翻看。」她的语气平静，却显然不愿多谈。"}
+     ],
+     choices:[
+      {n:"A. 不再追问，继续整理其他物件。",run(){ addFav("liu",2); log("母亲看了你一眼，神情缓和了些。（母亲好感+2）","good"); }},
+      {n:"B. 询问母亲年轻时的事情。",run(){ addFav("liu",2); gainAttr("学识",2); log("母亲沉默许久，才淡淡说起几句旧事。（母亲好感+2，学识+2）","good"); }},
+      {n:"C. 表示自己只是好奇，并无恶意。",run(){ addFav("liu",2); gainAttr("心机",2); log("母亲轻轻摇头：「有些事，等你长大了自然会明白。」（母亲好感+2，心机+2）","good"); }}
+     ]},
+    {id:"xx_night",cond:()=>curAge()>=15&&isNight(),
+     steps:[
+      {name:"西厢房 · 母亲的心事",who:"",text:"夜色渐深，母亲独自坐在窗边，手里拿着一方旧帕。你进屋时，她很快将帕子收进袖中。「怎么这么晚还没歇息？」"}
+     ],
+     choices:[
+      {n:"A. 坐在她身边，陪她说说话。",run(){ addFav("liu",2); gainAttr("威望",2); log("母亲轻轻握住你的手，难得露出些许笑意。（母亲好感+2，威望+2）","good"); }},
+      {n:"B. 询问她是否想起了从前。",run(){ addFav("liu",2); gainAttr("学识",2); log("母亲望着窗外，许久才道：「从前的事，已经过去了。」（母亲好感+2，学识+2）","good"); }},
+      {n:"C. 告诉她往后自己会保护她。",run(){ addFav("liu",2); gainAttr("体魄",2); log("母亲怔了怔，随后摇头：「你先学会保护自己，便是对我最大的宽慰。」（母亲好感+2，体魄+2）","good"); }}
+     ]}
+  ]
+},
+/* ---------- 下人房 ---------- */
+xiarenfang:{
+  plain:"你在下人房附近走了走，没什么事。",
+  normal:[
+    {t:"几个丫鬟正在院中晾晒衣裳，见你经过，纷纷停下手里的活计行礼。"},
+    {t:"两名婆子坐在屋檐下说话，见你走近，声音渐渐低了下去。"},
+    {t:"一个年纪尚小的丫鬟抱着衣物匆匆走过，险些撞上你，连忙低头赔罪。"},
+    {t:"一个婆子正费力搬动木盆，你顺手帮了一把，她连声道谢。（下人好感+2）",fx(){st.servFav+=2;}},
+    {t:"一个小丫鬟正在寻找丢失的帕子，你帮她在附近找了一圈。（下人好感+2）",fx(){st.servFav+=2;}},
+    {t:"一个负责采买的婆子提着东西回来，你无意间听见她说起今日街上的热闹。"},
+    {t:"一名小厮拿着账册匆匆经过，嘴里念叨着各房最近的用度。（学识+2）",fx(){gainAttr("学识",2);}},
+    {t:"两个下人因差事分配起了争执，旁边的人都不敢上前劝说。"}
+  ],
+  special:[
+    {id:"xr_punish",cond:()=>curAge()>=13&&isDay()&&st.spCd.xr_punish!==dayKey(),
+     steps:[
+      {name:"下人房 · 受罚的小丫鬟",who:"",text:"你经过下人房时，看见一个小丫鬟站在墙边，眼眶微红。旁边的婆子正训斥她，说她办事不够仔细。见你走近，那婆子立刻收敛了几分。"}
+     ],
+     choices:[
+      {n:"A. 问清缘由，替小丫鬟说几句话。",run(){ st.spCd.xr_punish=dayKey(); st.servFav+=2; gainAttr("威望",2); log("小丫鬟感激不已。（下人好感+2，威望+2）","good"); }},
+      {n:"B. 让婆子按规矩处理，不多过问。",run(){ st.spCd.xr_punish=dayKey(); st.servFav+=2; log("婆子觉得你识大体。（下人好感+2）","good"); }},
+      {n:"C. 询问小丫鬟究竟错在何处。",run(){ st.spCd.xr_punish=dayKey(); gainAttr("心机",2); log("你听完事情经过，心中对府中差事安排多了几分了解。（心机+2）","good"); }}
+     ]},
+    {id:"xr_gossip",cond:()=>curAge()>=14&&isDay()&&st.spCd.xr_gossip!==dayKey(),
+     steps:[
+      {name:"下人房 · 婆子的闲话",who:"",text:"你经过屋檐下，听见两个婆子正低声谈论府中的事情。见你出现，其中一人立刻停了话头。「小姐怎么来了？可是有什么吩咐？」"}
+     ],
+     choices:[
+      {n:"A. 随口问问府中近日有什么新鲜事。",run(){ st.spCd.xr_gossip=dayKey(); st.info+=2; log("婆子犹豫片刻，说起近日各房的一些琐事。（情报+2）"); }},
+      {n:"B. 问她们方才在说什么。",run(){ st.spCd.xr_gossip=dayKey(); log("两人连忙否认，只说些寻常闲话。"); }},
+      {n:"C. 叮嘱她们莫要在背后议论主子。",run(){ st.spCd.xr_gossip=dayKey(); gainAttr("威望",2); log("婆子们连连应是，对你多了几分敬畏。（威望+2）","good"); }}
+     ]},
+    {id:"xr_money",cond:()=>curAge()>=14&&isDay()&&st.spCd.xr_money!==dayKey(),
+     steps:[
+      {name:"下人房 · 丢失的月钱",who:"",text:"一个小厮正在四处寻找什么，神情焦急。你询问后才知道，他领到的月钱不知何时少了一部分，怀疑有人拿错了。"}
+     ],
+     choices:[
+      {n:"A. 帮他仔细查找。",run(){ st.spCd.xr_money=dayKey(); st.servFav+=2; log("最后发现银钱落在了住处角落。（下人好感+2）","good"); }},
+      {n:"B. 让他去找管事核对账目。",run(){ st.spCd.xr_money=dayKey(); gainAttr("学识",2); log("小厮觉得你处事稳妥。（学识+2）","good"); }},
+      {n:"C. 提醒他以后收好自己的钱财。",run(){ st.spCd.xr_money=dayKey(); gainAttr("心机",2); log("小厮低头应下。（心机+2）","good"); }}
+     ]},
+    {id:"xr_test",cond:()=>curAge()>=15&&isDay()&&st.spCd.xr_test!==dayKey(),
+     steps:[
+      {name:"下人房 · 管事婆子的试探",who:"",text:"管事婆子见你经过，主动上前行礼，随后似是无意地问道：「小姐近日常来下人房，可是有什么事情想打听？」她脸上带笑，话里却带着几分试探。"}
+     ],
+     choices:[
+      {n:"A. 坦然说只是随意走走。",run(){ st.spCd.xr_test=dayKey(); gainAttr("威望",2); log("管事婆子没有再追问。（威望+2）","good"); }},
+      {n:"B. 说自己想多了解府中事务。",run(){ st.spCd.xr_test=dayKey(); gainAttr("心机",2); log("管事婆子意味深长地看了你一眼。（心机+2）","good"); }},
+      {n:"C. 反问她为何如此在意。",run(){ st.spCd.xr_test=dayKey(); gainAttr("威望",-2); log("管事婆子笑容微顿，觉得你不大好应付。（威望-2）","bad"); }}
+     ]}
+  ]
+}
+  ,
+  /* ---------- 府外·私塾 ---------- */
+  sishu:{special:[
+    {id:"ss_chen",cond:()=>st.flags.jiangHuiChao&&curAge()>=14&&isDay()&&!st.flags.met_chen,
+     steps(){
+      const qiOk=st.qiShe>=40, weiOk=st.attrs["威望"]>=60;
+      const head=[
+       {name:"私塾 · 弓鸣初见",who:"",text:"六月的日头已经有些热了。你抵达骑射场时，场中已有不少学生。几匹马拴在一旁的马厩前，场地中央摆着箭靶，旁边整齐放着弓箭与其他用具。一名年轻男子正站在马厩旁，逐一检查马匹的鞍具。他穿着一身便于活动的深色劲装，袖口束得利落，腰间没有多余的装饰。身形挺拔，动作干脆，检查完一匹马，便转身查看下一匹。听见学生们陆续到场，他将手中的缰绳交给一旁的马夫，走到场地中央。"},
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"「人都到齐了？」他的声音不算洪亮，却足够让场中安静下来。「今日开始，由我负责诸位的骑射课程。」他目光扫过众人，随后道：「骑射不比寻常课业，先学规矩，再学本事。未得允许，不可自行取弓，不可擅自骑马。上马之前，先检查鞍具与马镫。若有不适，或马匹出现异常，立即告知我。」他说话简洁，没有多余的寒暄。「今日先教控缰与基础姿势。诸位不必急着求快，动作做得稳，比射得远更要紧。」说罢，他侧身让出场地，示意学生们依次上前。"},
+       {name:"私塾 · 弓鸣初见",who:"",text:"你这才注意到，他看起来不过二十岁上下，年纪并不算大，却有种与寻常先生不同的沉稳气度。旁边有学生低声问道：「这位便是大将军麾下的陈将军么？」另一人小声答道：「应当是了。」"},
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"不多时，他牵来一匹马。「先看一遍。」他将缰绳交给马夫，翻身上马。动作流畅，落座时几乎没有多余的晃动。他先示范如何调整坐姿，又缓缓控缰，让马匹按照指令向前行走。待马匹跑起来，他从容地取过弓箭，侧身搭弓。弓弦拉满，箭矢离弦而出，稳稳落在靶上。场中响起几声低低的赞叹。他勒住马匹，翻身下马，将弓交还给一旁的人。「方才只是示范。真正上马时，不必急着学射箭，先把控缰练好。」他看向众人。「现在，依次尝试。」"},
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"学生们依次上前。有人上马时动作僵硬，有人握缰太紧，也有人一心想着射箭，反倒忽略了马匹的反应。陈长生逐一看过，指出问题。「手放松些，不必攥得这样紧。」「脚跟往下沉，别一直夹着马腹。」「先看前方，不要只盯着马头。」"},
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"轮到你时，他将缰绳递了过来。「上马之前，先检查一下鞍具。」你依言查看，确认没有问题后，才踩着马镫上马。陈长生站在一旁，目光落在你的动作上。「坐稳了么？」你点点头。「那便试着往前走几步。」你轻轻收放缰绳，马匹缓缓迈开步子。"}
+      ];
+      const qiBranch=qiOk?
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"你对控缰并不陌生，动作虽算不上娴熟，却已有几分基础。陈长生看了一会儿，开口道：「基础不错。」他走近几步，指了指你的手。「不过握缰时还可以再松些。马匹不是靠蛮力控制的，手上的力道要有轻重。」你依言调整，马匹果然走得平稳了些。他点点头。「记住这种感觉。等控缰熟练了，再学其他的。」"}:
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"你刚一牵动缰绳，马匹便稍稍偏了方向。你下意识收紧手指，马匹反而停了下来。陈长生上前一步。「先别急。」他没有责备，只示意你放松手腕。「你越是用力，它越容易乱。手腕放松些，给它一个明确的方向。」他牵住马匹的缰绳，稍作示范。「再试一次。」你重新调整动作，这回马匹终于按照你的意思向前走去。陈长生看了一眼，点头道：「这样便好。头一回不熟悉是常事，多练几次就会了。」"};
+      const weiBranch=weiOk?
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"你下马后，向他略一颔首。「多谢陈将军指点。」陈长生回了一礼，神情仍旧认真。「姑娘客气。骑射场上不论身份，学会了便是自己的本事。」"}:
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"你下马后，向他道了声谢。陈长生点点头。「今日先练到这里。往后上课，记得按规矩来，别急着逞强。」"};
+      const tail=[
+       {name:"私塾 · 弓鸣初见",who:"",text:"第一次尝试结束后，你牵着马准备回到原处。方才还算温顺的马匹忽然动了动耳朵，鼻间喷出一声响，脚下也有些不安分。你手中缰绳一紧，马匹随即偏了偏头。「先别拉。」身后传来陈长生的声音。"},
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"他快步走近，却没有贸然伸手去拽缰绳，而是先观察了马匹片刻。「它只是有些烦躁，不必紧张。」他走到马匹侧前方，放缓动作，伸手轻轻抚过马颈。马匹起初仍有些不安，待他低声安抚几句，才渐渐安静下来。陈长生检查了一遍马具，又看了看马匹的耳朵和眼睛，确认没有异样，这才转向你。「方才它耳朵一直往后压，便是有些不耐烦了。你牵马时，若发现它频频甩头、踏蹄，或是突然不肯往前走，都要多留意。」他示意你将手放松些。「牵马时不要站在它正后方，也不要突然从它身后靠近。它受了惊，未必知道你是何人。」"},
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"你看了看已经安静下来的马匹，问道：「它方才是生气了么？」陈长生笑了笑。「马也有自己的脾气。今日练得久了，它大约也有些不耐烦。」说着，他又轻轻拍了拍马颈。「不过也不能什么都由着它。该立的规矩还是要立，只是不能一味使蛮力。」他说得自然，仿佛这些事情早已成为习惯。你看着那匹已经安静下来的马，忍不住也伸手摸了摸它的脖颈。陈长生见状，提醒道：「从侧面来，慢一些。先让它看见你的手。」你依言照做，马匹只是轻轻动了动耳朵，没有再躲开。「很好。」"},
+       {name:"私塾 · 弓鸣初见",who:"陈长生",text:"他收回手，转身将马匹交给马夫。场地另一边，已有学生开始收拾弓箭。陈长生看了一眼时辰，向众人交代了几句：「今日先到这里。回去后记住今日教的控缰和坐姿，下次再练其他的。骑射不是一日能学会的，不要私下逞强。」说完，他又看向你。「今日牵马时做得不错。往后多留意马匹的反应，莫要只顾着自己手上的缰绳。」你点头应下。「多谢陈将军。」"},
+       {name:"私塾 · 弓鸣初见",who:"",text:"他微微颔首，便转身去检查场中的器具。你牵着马离开时，回头看了一眼。他正弯腰检查一副松动的马镫，旁边有人同他说话，他便停下手里的事，认真听完，再交代马夫如何处理。你这才想起方才父亲在书房里提起过的那个名字。陈长生。原来这便是大将军麾下那位年轻将领。他年纪不大，骑射本领却十分出众，做事也很有章法。虽不似京中世家公子那般讲究言辞，却自有一份让人信服的沉稳。今日这一面，倒让你对这位陈将军有了些初步印象。"}
+      ];
+      return [...head,qiBranch,weiBranch,...tail];
+     },
+     choices:[
+      {n:"今日课业结束，回房",run(){ st.flags.met_chen=true; log("你认识了陈将军——大将军麾下负责骑射课的年轻将领。","dim"); }}
+     ]},
+    {id:"ss_shen",cond:()=>st.enrolled&&curAge()>=13&&(st.wenShi+st.shuLi+st.qiShe)>0&&!st.flags.met_shen&&isDay(),
+     steps:()=>{const nm=st.name;return [
+      {name:"私塾 · 故人不识我",who:"",text:"入学已有些时日，你渐渐熟悉了私塾里的课程与规矩。这段日子里，你时常听同窗提起一个名字——沈云清。"},
+      {name:"私塾 · 故人不识我",who:"",text:"听说他出身京城沈氏，家世显赫，学问也极好。先生对他颇为赏识，同窗们提起他时，言语间总带着几分钦佩。有人说他博闻强识却性情温和，待人谦逊；也有人说他年纪虽小，却已颇有几分世家公子的风范。你虽听过不少，却始终未曾见过这位传闻中的沈公子。"},
+      {name:"私塾 · 故人不识我",who:"",text:"这日课后，你正与一位同窗讨论先生方才讲过的文章。你对其中一处典故有不同理解，认为作者借古喻今，另有深意。同窗却不以为然，觉得你将文章想得太复杂了些。「先生讲得明明白白，你何必另作解释？」你翻过书页，指着其中一行。「可若只按字面理解，前后几句便有些说不通了。」同窗扫了一眼，语气略带不耐。「你才入学不久，许是还不大习惯先生的讲法。」"},
+      {name:"私塾 · 故人不识我",who:"",text:"话音刚落，旁边忽然传来一道温和的声音。「二位是在讨论这篇文章？」你抬起头。来人穿着一身月白色长衫，衣着素净，举止从容。眉目清俊，神情温和，此刻正眉眼弯弯地看向你们。他向你们略一颔首，随后看向桌上的书册。"},
+      {name:"私塾 · 故人不识我",who:"沈云清",text:"「抱歉，方才听了几句，倒觉得二位所言都有些道理。」同窗见了他，神色明显收敛了些。「沈公子。」你一愣，莫非眼前之人便是近日常被同窗提起的沈云清？"},
+      {name:"私塾 · 故人不识我",who:"沈云清",text:"那人没有在意你们的反应，只是伸手指向书中的一处。「此处若联系前文，确实可以作另一番理解。不过，若说作者全然借古喻今，恐怕也不尽然。」他先解释了同窗所说的依据，又顺着你的思路，指出文章中几处容易被忽略的细节。言辞清晰，条理分明，既没有刻意偏向谁，也没有借机显露自己的学问。"},
+      {name:"私塾 · 故人不识我",who:"",text:"一番解释下来，原本争执不下的两种说法，倒都显出了各自的道理。同窗听罢，沉默片刻，终于点了点头。「原来如此，倒是我先前看得浅了。」他微微一笑。「不过是各有侧重罢了，读书本就该多些思量，若一味拘泥于旁人的解释，反倒失了自己的思考。」你也觉得他的解释颇有道理，便向他道了声谢。"},
+      {name:"私塾 · 故人不识我",who:"沈云清",text:"「不必客气。」他看向你，目光稍稍停留了一瞬。「姑娘方才的想法也很有意思。」你笑了笑：「只是随口一说，倒让沈公子见笑了。」"},
+      {name:"私塾 · 故人不识我",who:"沈云清",text:"「并非如此。」他答得很快，随后似乎意识到自己的语气有些急切，略顿了顿，才又温声道：「能有自己的见解，总归是好事。」眼前这人待人很是客气，说话也有分寸，你对他的印象不由得好了几分。"},
+      {name:"私塾 · 故人不识我",who:"",text:"你忽然想起方才同窗对他的称呼，便问道：「还未请教公子名讳？」他望着你，片刻后，才微微拱手。「在下沈云清。」你恍然。「原来是沈公子，久仰。」他轻轻笑了一下。「姑娘客气了。」"},
+      {name:"私塾 · 故人不识我",who:"",text:"你想了想，又道：「还未自报家门，我是"+nm+"。」话未说完，他的目光便落在你脸上，唇边笑意微微一顿，但随即又恢复如初。「原来如此。」他的语气依旧温和，只是那一瞬间的神情，似乎只是错觉罢了。"},
+      {name:"私塾 · 故人不识我",who:"沈云清",text:"「姑娘的名字很好听。」你笑着道谢，并未将这点细微变化放在心上。不远处有人唤沈云清的名字，他循声望去，随后向你们告辞。那份熟悉感，终究只有他自己知道。"},
+      {name:"私塾 · 故人不识我",who:"",text:"「时辰不早，在下先行一步。」说罢，他收好自己的书册，转身离开。你望着他的背影，想起方才那番解释，觉得这位沈公子确实名不虚传。只是，你总觉得他看向自己的那一眼，似乎有些未尽之言。可仔细想来，又说不出所以然。你摇摇头，本就是初次相识，哪有什么话要说？便将书册收好，也准备回去了。"}
+     ];},
+     choices:[
+      {n:"收好书册，回房",run(){ addFav("shen",4); st.flags.met_shen=true; log("沈云清好感+4。府巷的门户，为他敞开了。","good"); }}
+     ]},
+    {id:"ss_kejian",cond:()=>LASTCLS!=="qi"&&st.wenShi>=10&&isDay(),
+     steps:[
+      {name:"私塾 · 课间请教",who:"",text:tx("课间休息时，你抱着书册坐在窗边，正对着一处不甚明白的注释出神。")},
+      {name:"私塾 · 课间请教",who:"",text:tx("「这里看不明白？」你抬头，见是X明珩。他今日也在私塾，手中还拿着方才先生讲过的文章。他扫了一眼你的书页，略作思索，便将其中的意思讲给你听。")},
+      {name:"私塾 · 课间请教",who:"",text:"「读书不可只记字句，明白其中道理，才算真正学进去。」"}
+     ],
+     choices:[
+      {n:"A. 认真听他讲解",run(){ gainAttr("学识",4); addFav("mingheng",2); log("他讲得清楚明白，你顿觉豁然。（学识+4，明珩好感+2）","good"); }},
+      {n:"B. 说出自己的理解，请他指正",run(){ gainAttr("学识",2); addFav("mingheng",4); log("他听完你的想法，眼里多了几分认可。（学识+2，明珩好感+4）","good"); }},
+      {n:"C. 道谢后自己继续琢磨",run(){ gainAttr("学识",2); addFav("mingheng",2); log("你道了谢，继续埋头琢磨。（学识+2，明珩好感+2）"); }}
+     ]},
+    {id:"ss_yanwu",cond:()=>LASTCLS==="qi"&&st.qiShe>=10&&isDay(),
+     steps:[
+      {name:"私塾 · 演武场旁",who:"",text:"骑射课结束后，你留在场边整理弓箭，远远瞧见X明珩正在练习射箭。他拉弓时身形沉稳，箭矢落在靶上，几乎没有偏差。你忍不住多看了几眼。"},
+      {name:"私塾 · 演武场旁",who:"",text:"X明珩放下弓，注意到你的目光，便朝你招了招手。「想试试？」他将弓递给你，又提醒道：「不必急着拉满，先站稳脚步。」"}
+     ],
+     choices:[
+      {n:"A. 接过弓，认真尝试",run(){ st.qiShe=Math.min(100,st.qiShe+10); gainAttr("体魄",2); addFav("mingheng",2); log("你照着他说的站稳了脚步，果然像样了许多。（骑射+10，体魄+2，明珩好感+2）","good"); }},
+      {n:"B. 请他再示范一次",run(){ st.qiShe=Math.min(100,st.qiShe+5); addFav("mingheng",4); log("他又示范了一遍，你看得目不转睛。（骑射+5，明珩好感+4）","good"); }},
+      {n:"C. 笑着摇头，说自己还没学好",run(){ addFav("mingheng",2); log("他没勉强，只说了句「慢慢来」。（明珩好感+2）"); }}
+     ]},
+    {id:"ss_baoyuan",cond:()=>isDay(),
+     steps:[
+      {name:"私塾 · 姐姐的抱怨",who:"",text:"你刚从课室出来，便听见廊下传来一道熟悉的声音。「今日的文章可真是无趣，先生偏要讲上许久。」"},
+      {name:"私塾 · 姐姐的抱怨",who:"",text:"X明玉坐在廊边，手里拿着一把团扇，眉眼间带着几分不耐。见你经过，她朝你招了招手。「你来得正好，陪我坐一会儿。」她将手中的糕点往你面前推了推，又忍不住抱怨起今日的课业。"}
+     ],
+     choices:[
+      {n:"A. 陪她一起抱怨几句",run(){ addFav("mingyu",4); log("两人越说越投机，明玉十分受用。（长姐好感+4）","good"); }},
+      {n:"B. 笑着劝她还是认真听课",run(){ addFav("mingyu",-2); gainAttr("威望",2); log("明玉撇了撇嘴没说话，倒也不恼了。（长姐好感-2，威望+2）","bad"); }},
+      {n:"C. 询问她今日学了什么",run(){ addFav("mingyu",2); gainAttr("学识",2); log("说起课业，明玉倒也讲得头头是道。（长姐好感+2，学识+2）","good"); }}
+     ]},
+    {id:"ss_zhan",cond:()=>curAge()>=14&&st.attrs["才艺"]>=20&&isDay(),
+     steps:[
+      {name:"私塾 · 看中的簪子",who:"",text:"休息时，你在廊下遇见X明玉。她正拿着一支新簪，对着铜镜左右比划。见你来了，她立刻将簪子递到你眼前。「你瞧，这支簪子是不是比我前些日子那支好看？」"},
+      {name:"私塾 · 看中的簪子",who:"",text:"你仔细看了看，簪头雕着一朵小小的玉兰，做工倒是精巧。X明玉见你没有立刻回答，便微微扬起下巴。「我就知道你也觉得好看。」"}
+     ],
+     choices:[
+      {n:"A. 夸赞簪子精巧，很衬她",run(){ addFav("mingyu",4); log("明玉喜滋滋地收好簪子。（长姐好感+4）","good"); }},
+      {n:"B. 说上一支也很好看",run(){ addFav("mingyu",2); log("明玉「嗯」了一声，似乎还算满意。（长姐好感+2）","good"); }},
+      {n:"C. 指出簪头雕工有一处不够细致",run(){ gainAttr("才艺",2); addFav("mingyu",-2); log("明玉脸色一沉，抢回了簪子。（才艺+2，长姐好感-2）","bad"); }}
+     ]}
+  ]},
+  /* ---------- 府外·醉仙楼 ---------- */
+  zuilou:{special:[
+    {id:"zl_mh",cond:()=>curAge()>=13&&isDay(),/* 地点:醉仙楼 时机:白日 */
+     steps:()=>{const f=st.fav.mingheng;const br=f<20?tx("X明珩只与你简单寒暄几句，询问你近日的课业，言谈仍旧客气而疏离。"):f<50?tx("他主动问起你最近在私塾学了什么，还会根据你的回答给出一些建议。"):tx("他将桌边尚未动过的茶推到你面前，语气比平日随意了些：「既然来了，便坐一会儿吧，不必急着回去。」");
+      return [
+       {name:"醉仙楼 · 偶遇",who:"",text:"你上了二楼，正想寻个临窗的位置，却在经过雅间时听见一道熟悉的声音。抬眼望去，竟是X明珩。他似乎刚结束与人的交谈，桌上还放着几本书册。见你经过，他略微一顿，随即朝你颔首。"},
+       {name:"醉仙楼 · 偶遇",who:"",text:"「你也来了？」你走近几步，他将桌旁的空位让了出来。"},
+       {name:"醉仙楼 · 偶遇",who:"",text:br}
+      ];},
+     choices:[
+      {n:"A. 请教他近日读书遇到的问题",run(){ addFav("mingheng",3); gainAttr("学识",2); log("谈了许久，你收获不小。（学识+2，明珩好感+3）","good"); }},
+      {n:"B. 问他为何独自来醉仙楼",run(){ addFav("mingheng",3); log("他只说图个清净，你们又聊了几句。（明珩好感+3）","good"); }},
+      {n:"C. 与他闲谈几句便告辞",run(){ addFav("mingheng",1); gainAttr("威望",2); log("你告辞下楼，他在身后微微颔首。（威望+2，明珩好感+1）"); }}
+     ]},
+    {id:"zl_my",cond:()=>curAge()>=13&&isDay(),/* 地点:醉仙楼 时机:白日 */
+     steps:()=>{const f=st.fav.mingyu;const br=f<20?tx("X明玉只是随口招呼你坐下，随后继续与身旁的姑娘说笑，偶尔才与你搭上几句话。"):f<50?tx("她主动将一碟点心推到你面前，还介绍了身边的姑娘与你认识。"):tx("她特意替你留了位置，见你过来，便将自己喜欢的糕点分给你：「这个是我特意叫人留的，你尝尝。」");
+      return [
+       {name:"醉仙楼 · 遇见长姐",who:"",text:"你刚走进大堂，便听见有人唤你的名字。回头一看，X明玉正坐在靠窗的位置，桌上摆着几碟精致点心，身边还有两名年轻姑娘。"},
+       {name:"醉仙楼 · 遇见长姐",who:"",text:"她朝你招手：「你怎么来了？过来坐坐。」你走近后，她随手指了指身旁的位置。「方才还说起你呢，没想到你就来了。」"},
+       {name:"醉仙楼 · 遇见长姐",who:"",text:br}
+      ];},
+     choices:[
+      {n:"A. 坐下来陪她们说话",run(){ addFav("mingyu",3); gainAttr("威望",2); log("一桌人说笑不断，倒也热闹。（长姐好感+3，威望+2）","good"); }},
+      {n:"B. 夸赞今日的糕点不错",run(){ addFav("mingyu",3); log("明玉得意：「这家点心的手艺，全京城找不出第二家。」（长姐好感+3）","good"); }},
+      {n:"C. 问她最近在忙些什么",run(){ addFav("mingyu",5); log("明玉说起了近日的趣事，说得眉飞色舞。（长姐好感+5）","good"); }}
+     ]},
+    {id:"zl_fu",cond:()=>curAge()>=14&&st.fav.fu>=20&&isDay(),
+     steps:[
+      {name:"醉仙楼 · 父亲的旧识",who:"",text:"你在大堂等候茶点时，忽然听见邻桌有人提起父亲的名字。那人似乎与父亲相识多年，正与同伴谈论早些年的科举旧事。你犹豫片刻，还是上前行了一礼。"},
+      {name:"醉仙楼 · 父亲的旧识",who:"",text:"对方见你衣着不俗，问明身份后，神色略有些意外。「原来是X家的姑娘。」他与你说了几句客套话，又提起父亲年轻时的一些旧事。"}
+     ],
+     choices:[
+      {n:"A. 认真听他讲父亲往事",run(){ gainAttr("学识",2); st.info+=2; log("那些旧事，你从未听父亲提起过。（学识+2，情报+2）","good"); }},
+      {n:"B. 礼貌询问父亲年轻时的经历",run(){ gainAttr("威望",2); log("对方笑着说了几句，倒也不肯多讲。（威望+2）","good"); }},
+      {n:"C. 不多打听，寒暄后离开",run(){ log("你客客气气地叙了礼，便回到自己桌上。"); }}
+     ]},
+    {id:"zl_wang",cond:()=>curAge()>=14&&st.fav.wang>=20&&isDay(),
+     steps:[
+      {name:"醉仙楼 · 王氏的熟人",who:"",text:"你在醉仙楼二楼用茶，隔壁雅间忽然传来几句熟悉的称呼。有人提起正房的王氏，言语间似乎颇为熟稔。不多时，一名衣着华贵的妇人从雅间出来，经过你身旁时停了下来。"},
+      {name:"醉仙楼 · 王氏的熟人",who:"",text:"「你是X家的姑娘吧？」她打量你片刻，笑着问了几句家常，话里话外却总绕不开王氏。"}
+     ],
+     choices:[
+      {n:"A. 礼貌回应，称赞主母持家有方",run(){ addFav("wang",2); gainAttr("威望",2); log("妇人听得满意：「难怪王家姑娘这般识礼。」（王氏好感+2，威望+2）","good"); }},
+      {n:"B. 只谈自己的近况，不多谈家中事务",run(){ gainAttr("心机",2); log("你四两拨千斤地把话岔开了。（心机+2）","good"); }},
+      {n:"C. 顺势打听她与王氏的交情",run(){ st.info+=2; gainAttr("心机",2); log("妇人倒也不瞒，说了些往年的交往。（情报+2，心机+2）","good"); }}
+     ]}
+  ]},
+  /* ---------- 府外·医馆 ---------- */
+  yiguan:{special:[
+    {id:"yg_cuowu",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"医馆 · 药包拿错了",who:"",text:"你正准备离开医馆，忽然听见身后传来一阵急促的脚步声。一名年轻姑娘追了出来，神色焦急。「姑娘请留步！你手里的药包是不是拿错了？」"},
+      {name:"医馆 · 药包拿错了",who:"",text:"你低头看了看，发现自己方才取的药包确实与她的一模一样。姑娘松了口气，连忙向你道谢。她说家中老人等着这副药，若是拿错了，回去可就麻烦了。"}
+     ],
+     choices:[
+      {n:"A. 立即将药包还给她",run(){ gainAttr("威望",2); log("姑娘千恩万谢地去了。（威望+2）","good"); }},
+      {n:"B. 笑着说无妨，重新核对自己的药方",run(){ gainAttr("心机",2); log("你把两份药方逐一核对，倒也学了个仔细。（心机+2）","good"); }},
+      {n:"C. 询问她家中老人病情如何",run(){ gainAttr("学识",2); log("姑娘说了症状，你默默记在心上。（学识+2）","good"); }}
+     ]},
+    {id:"yg_xiaohai",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"医馆 · 不肯吃药的小孩",who:"",text:"医馆一角，一个约莫五六岁的孩子正被母亲哄着喝药。小孩紧紧抿着嘴，怎么也不肯张口，急得妇人满头是汗。"},
+      {name:"医馆 · 不肯吃药的小孩",who:"",text:"你在旁看了一会儿，妇人见你面善，便向你求助：「姑娘可有什么法子？这孩子实在不肯喝药。」"}
+     ],
+     choices:[
+      {n:"A. 温声哄他喝下",run(){ gainAttr("威望",2); log("小孩抽噎着把药喝了，妇人连连道谢。（威望+2）","good"); }},
+      {n:"B. 告诉他喝完药便能好起来",run(){ log("小孩半信半疑地喝了药，你悄悄松了口气。"); }},
+      {n:"C. 让妇人先哄他，自己不便插手",run(){ log("你退到一旁，没有多管。"); }}
+     ]},
+    {id:"yg_qifang",cond:()=>curAge()>=14&&st.attrs["学识"]>=20,
+     steps:[
+      {name:"医馆 · 奇怪的药方",who:"",text:"你在等候抓药时，无意间瞥见柜台上放着一张药方。方子上的几味药材搭配颇为奇特，与平日见到的寻常药方很不一样。你忍不住多看了几眼。"},
+      {name:"医馆 · 奇怪的药方",who:"",text:"正在整理药材的老大夫注意到你的目光，笑着问道：「小姑娘也懂医理？」你连忙摇头，只说是偶然看见。老大夫却来了兴致，将药方拿起来，向你讲解其中的道理。"}
+     ],
+     choices:[
+      {n:"A. 认真听老大夫讲解",run(){ gainAttr("学识",4); log("这一课听得值。（学识+4）","good"); }},
+      {n:"B. 询问其中最特别的一味药材",run(){ gainAttr("学识",2); log("老大夫讲得有趣。（学识+2）","good"); }},
+      {n:"C. 谦虚表示自己只是好奇",run(){ gainAttr("威望",2); log("老大夫赞了句「不骄不躁」。（威望+2）","good"); }}
+     ]},
+    {id:"yg_yusan",cond:()=>curAge()>=13&&st.weather==="雨"&&isDay(),
+     steps:[
+      {name:"医馆 · 雨中的借伞",who:"",text:"你从医馆出来时，外头不知何时下起了雨。檐下站着一名年轻公子，手里拿着药包，似乎也没有带伞。他望了望雨势，轻轻叹了口气。"},
+      {name:"医馆 · 雨中的借伞",who:"",text:"恰好医馆伙计送来一把备用油纸伞，询问你是否需要。你看了看那名公子，又看了看手中的伞。"}
+     ],
+     choices:[
+      {n:"A. 将伞借给那位公子",run(){ gainAttr("威望",2); log("公子郑重道谢，说改日必还。（威望+2）","good"); }},
+      {n:"B. 自己撑伞离开",run(){ log("你撑开伞走进了雨里。"); }},
+      {n:"C. 提议与他同撑一把伞走到街口",run(){ gainAttr("心机",2); log("同行的路上你悄悄打量了他一番。（心机+2）","good"); }}
+     ]},
+    {id:"yg_yaoxiang",cond:()=>curAge()>=13&&!!st.flags.boughtMed,
+     steps:[
+      {name:"医馆 · 熟悉的药香",who:"",text:"你正在药柜前等候，忽然闻到一股熟悉的药香。那是小娘平日服用的药里常有的味道。"},
+      {name:"医馆 · 熟悉的药香",who:"",text:"你循着香气望去，见药童正在整理一批刚送来的药材。你上前询问，药童认出了其中几味药，告诉你这些药材寻常医馆都有，只是品质各有不同。你仔细记下了名字，想着回去或许能问问小娘。"}
+     ],
+     choices:[
+      {n:"A. 仔细询问药材的区别",run(){ gainAttr("学识",2); log("药童讲得仔细，你记下了不少。（学识+2）","good"); }},
+      {n:"B. 买一些品质较好的药材带回去（银两-5）",run(){ if(st.money<5){log("银钱不够。","bad");return;} st.money-=5; addFav("liu",2); log("你挑了几味品质好的药材，叫伙计包好。（银钱-5，母亲好感+2）","good"); }},
+      {n:"C. 记下药材名字，暂时不买",run(){ st.info+=2; log("你把名字一一记下。（情报+2）"); }}
+     ]},
+    {id:"yg_renfang",cond:()=>curAge()>=14&&!!st.flags.mother_prescription_clue,
+     steps:[
+      {name:"医馆 · 大夫认出了药方",who:"",text:"你再次来到医馆，恰好遇见上次那位老大夫。你拿出记下的药方，向他询问其中几味药材的用法。"},
+      {name:"医馆 · 大夫认出了药方",who:"",text:"老大夫看过之后，神色略有些变化。「这方子用了有些年头了吧？」你点点头，说是家中长辈一直在服用。他没有立刻评价，只让你有机会将原方带来，最好由他亲自看看病人的情况。"}
+     ],
+     choices:[
+      {n:"A. 认真记下老大夫的话",run(){ gainAttr("学识",2); st.flags.dx_recognized=true; log("你一字一句记下了。（学识+2，解锁后续线索）","good"); }},
+      {n:"B. 询问是否有更合适的药方",run(){ st.info+=2; log("老大夫说了几种替代的思路。（情报+2）","good"); }},
+      {n:"C. 暂时不再多问",run(){ log("你把话头收住了。"); }}
+     ]},
+    {id:"yg_jiushi",cond:()=>curAge()>=15&&!!st.flags.dx_recognized,
+     steps:[
+      {name:"医馆 · 小娘的旧识",who:"",text:"你在医馆候诊时，一位年长的大夫忽然叫住了你。他看了你许久，问道：「你母亲可是姓……？」"},
+      {name:"医馆 · 小娘的旧识",who:"",text:"听到小娘的姓氏后，他沉默片刻，才缓缓说道，多年前曾替一位夫人诊过病。他没有继续说下去，只叮嘱你，若那位夫人如今仍在服药，最好寻个机会让他再诊一次。你心中疑惑，却也隐隐觉得，这位大夫或许知道一些小娘从未告诉你的往事。"}
+     ],
+     choices:[
+      {n:"A. 追问当年诊病的事情",run(){ st.info+=2; log("老先生摆摆手，不肯多说了。（情报+2）"); }},
+      {n:"B. 询问能否请他替小娘诊治",run(){ st.flags.muzhen_unlocked=true; log("老先生点头应下。（解锁·母亲诊病后续剧情）","good"); }},
+      {n:"C. 不愿贸然打听小娘旧事",run(){ gainAttr("威望",2); log("你恭恭敬敬地行礼退开。（威望+2）","good"); }}
+     ]}
+  ]},
+  /* ---------- 府外·当铺 ---------- */
+  dangpu:{special:[
+    {id:"dp_shusheng",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"当铺 · 落魄书生",who:"",text:"你在当铺里看见一个年轻书生，正将几本书递给掌柜。掌柜翻了翻书，报出的价格却比书生预想的低了不少。书生脸色有些难看，却还是点了点头。"},
+      {name:"当铺 · 落魄书生",who:"",text:"你注意到其中一本书的封面已经磨损得厉害，但书页保存得很好。"}
+     ],
+     choices:[
+      {n:"A. 出面询问掌柜能否再加些价",run(){ gainAttr("威望",2); log("掌柜看了看你，勉强加了些钱。（威望+2）","good"); }},
+      {n:"B. 私下问书生是否愿意将书卖给自己（银两-5）",run(){ if(st.money<5){log("银钱不够。","bad");return;} st.money-=5; bagAdd("antique_008"); gainAttr("学识",2); log("书生犹豫片刻，还是把书卖给了你。（银钱-5，得「旧书册」×1，学识+2）","good"); }},
+      {n:"C. 不插手此事",run(){ log("你收回目光，继续看自己的东西。"); }}
+     ]},
+    {id:"dp_jiuyou",cond:()=>curAge()>=14&&st.attrs["学识"]>=20,
+     steps:[
+      {name:"当铺 · 旧物有价",who:"",text:"你在浏览旧物时，发现一件不起眼的旧摆件。掌柜见你拿起来看，笑道：「姑娘好眼力，这东西虽不值几个钱，却有些年头了。」"},
+      {name:"当铺 · 旧物有价",who:"",text:"你仔细观察，发现摆件底部刻着一行模糊的小字。"}
+     ],
+     choices:[
+      {n:"A. 仔细辨认刻字",run(){ gainAttr("学识",2); st.info+=2; log("笔画残了大半，你还是认出了几个字。（学识+2，情报+2）","good"); }},
+      {n:"B. 向掌柜询问摆件来历",run(){ st.info+=2; log("掌柜说了个大概，语焉不详。（情报+2）","good"); }},
+      {n:"C. 觉得无趣，放回原处",run(){ log("你把它放了回去。"); }}
+     ]},
+    {id:"dp_jinzan",cond:()=>curAge()>=14&&st.info>=10,
+     steps:[
+      {name:"当铺 · 不该出现在这里的首饰",who:"",text:"你在当铺里看见一支样式精致的金簪。簪头雕着一朵海棠，簪尾却刻着一个小小的字。掌柜见你盯着金簪看，随口说道：「这是前几日刚收来的，原主人似乎是京城哪户人家的女眷。」"},
+      {name:"当铺 · 不该出现在这里的首饰",who:"",text:"你忽然觉得，这支簪子似乎有些眼熟。"}
+     ],
+     choices:[
+      {n:"A. 询问掌柜原主人的身份",run(){ st.info+=2; log("掌柜含糊了两句，不肯细说。（情报+2）"); }},
+      {n:"B. 仔细查看簪子上的刻字",run(){ gainAttr("学识",2); log("那是个「王」字。（学识+2）","good"); }},
+      {n:"C. 不再多问",run(){ log("你移开了目光。"); }}
+     ]},
+    {id:"dp_shitan",cond:()=>curAge()>=15&&st.attrs["心机"]>=20,
+     steps:[
+      {name:"当铺 · 掌柜的试探",who:"",text:"你在当铺里打听消息时，掌柜忽然放下手中的账册。「姑娘常来此处，想必不是单纯为了买卖旧物吧？」他笑得客气，话里却似乎另有意思。你意识到，这位掌柜或许比表面上看起来知道得更多。"}
+     ],
+     choices:[
+      {n:"A. 笑着说自己只是喜欢淘些旧物",run(){ gainAttr("心机",2); log("掌柜笑笑，不再多问。（心机+2）","good"); }},
+      {n:"B. 直言自己确实想打听一些事情",run(){ st.info+=2; log("掌柜盯了你片刻：「姑娘想知道什么，得看姑娘出得起什么价。」（情报+2）","good"); }},
+      {n:"C. 反问掌柜为何这样说",run(){ gainAttr("心机",4); log("掌柜愣了愣，随即笑意更深。（心机+4）","good"); }}
+     ]}
+  ]},
+  /* ---------- 府外·大街 ---------- */
+  dajie:{
+    plain:"你在街上随意走走，没什么特别的事。",
+    normal:[
+      {t:"路上遇见街坊邻居，你笑着寒暄了几句。（威望+2）",fx(){gainAttr("威望",2);}},
+      {t:"碰见熟识的商贩，你多听了几句行情。（情报+2）",fx(){st.info+=2;}},
+      {t:"遇到迷路的小孩，你顺手指了路。（威望+2）",fx(){gainAttr("威望",2);}},
+      {t:"街边有人争执，你绕道而行，顺便看了一眼格局。（心机+2）",fx(){gainAttr("心机",2);}},
+      {t:"街角的相面先生盯着你看了很久，欲言又止。（伏笔）",fx(){st.fortuneSeen=true;}}
+    ],
+    special:[
+      {id:"dj_milu",cond:()=>curAge()>=13&&isDay(),
+       steps:[
+        {name:"大街 · 迷路的小姑娘",who:"",text:"你正沿着街道慢慢走着，忽然听见不远处传来一阵哭声。一个约莫七八岁的小姑娘站在路边，眼眶通红，手里紧紧攥着一只小小的布偶。你走近询问，才知道她与家人走散了。"},
+        {name:"大街 · 迷路的小姑娘",who:"",text:"她抽抽搭搭地说不清楚家住何处，只记得自己是跟着母亲出来买东西的。"}
+       ],
+       choices:[
+        {n:"A. 带她去附近的巡街官差处",run(){ gainAttr("威望",2); log("官差接过孩子，夸了你几句。（威望+2）","good"); }},
+        {n:"B. 耐心询问她记得的街道和店铺",run(){ gainAttr("心机",2); log("你顺着她零碎的话理出了路线。（心机+2）","good"); }},
+        {n:"C. 陪她在原地等候家人",run(){ gainAttr("威望",2); log("不久她母亲哭着找来了，对你千恩万谢。（威望+2）","good"); }}
+       ]},
+      {id:"dj_tanfan",cond:()=>curAge()>=13&&isDay(),
+       steps:[
+        {name:"大街 · 争执的摊贩",who:"",text:"你路过一处摊位时，发现两名商贩正在争执。其中一人指着地上的货物，满脸怒气，另一人却坚持说自己没有碰过。围观的人越来越多，却没人愿意出面。"},
+        {name:"大街 · 争执的摊贩",who:"",text:"你听了一会儿，发现两人的说法似乎都有些道理。"}
+       ],
+       choices:[
+        {n:"A. 劝两人各退一步",run(){ gainAttr("威望",2); log("看在你是府里姑娘的份上，两人各让了一步。（威望+2）","good"); }},
+        {n:"B. 仔细查看地上的货物和周围痕迹",run(){ gainAttr("心机",2); log("你看出了些端倪，点给了围观众人。（心机+2）","good"); }},
+        {n:"C. 不愿卷入纷争，转身离开",run(){ log("热闹是他们的，与你无关。"); }}
+       ]},
+      {id:"dj_jiushu",cond:()=>curAge()>=13&&st.attrs["学识"]>=20,
+       steps:[
+        {name:"大街 · 街边的旧书",who:"",text:"街边有个老人摆着一张小桌，桌上放着不少旧书。你随意翻看，发现其中一本书的内容颇有意思，里面竟记载着一些早已少有人提及的典故。老人见你看得认真，笑着问道：「小姑娘也喜欢这些旧书？」你点点头，他便与你聊起书中的内容。"}
+       ],
+       choices:[
+        {n:"A. 买下这本书（银两-5）",run(){ if(st.money<5){log("银钱不够。","bad");return;} st.money-=5; bagAdd("antique_008"); gainAttr("学识",2); log("老人用旧布把书包好递给你。（银钱-5，得「旧书册」×1，学识+2）","good"); }},
+        {n:"B. 向老人请教书中的典故",run(){ gainAttr("学识",4); log("老人讲得兴起，你听得入神。（学识+4）","good"); }},
+        {n:"C. 询问老人这些书从何处得来",run(){ st.info+=2; log("老人说了些陈年旧事的来处。（情报+2）","good"); }}
+       ]},
+      {id:"dj_guren_my",cond:()=>curAge()>=14&&isDay()&&rnd(100)<25,/* 地点:大街 时机:白日 */
+       steps:[
+        {name:"大街 · 偶遇故人",who:"",text:"你在人群中忽然看见一个熟悉的身影。对方似乎也注意到了你，稍稍停下脚步。"},
+        {name:"大街 · 偶遇故人",who:"",text:"是X明玉。她正在挑选首饰，见到你便招呼你过去，顺势让你帮忙看看哪支簪子更好看。"}
+       ],
+       choices:[
+        {n:"A. 陪她挑簪子",run(){ addFav("mingyu",2); log("你挑得用心，她颇为满意。（长姐好感+2）","good"); }},
+        {n:"B. 夸她今日衣裙好看",run(){ addFav("mingyu",2); gainAttr("容貌",2); log("明玉受用，又跟你聊起衣裳的料子。（长姐好感+2，容貌+2）","good"); }},
+        {n:"C. 说自己还要买东西，告了辞",run(){ log("明玉摆摆手，各逛各的。"); }}
+       ]},
+      {id:"dj_guren_mh",cond:()=>curAge()>=14&&isDay()&&rnd(100)<25,/* 地点:大街 时机:白日 */
+       steps:[
+        {name:"大街 · 偶遇故人",who:"",text:"你在人群中忽然看见一个熟悉的身影。对方似乎也注意到了你，稍稍停下脚步。"},
+        {name:"大街 · 偶遇故人",who:"",text:"是X明珩。他独自在书肆附近停留，手中拿着一本书，见到你后微微颔首。"}
+       ],
+       choices:[
+        {n:"A. 谈谈他手中那本书",run(){ gainAttr("学识",2); addFav("mingheng",2); log("两人站在书肆前谈了片刻。（学识+2，明珩好感+2）","good"); }},
+        {n:"B. 叙礼问安",run(){ addFav("mingheng",2); log("他点了点头，算是回礼。（明珩好感+2）","good"); }},
+        {n:"C. 点头致意后各自离开",run(){ log("街上人多，你们没有多聊。"); }}
+       ]},
+      {id:"dj_guren_fu",cond:()=>curAge()>=14&&isDay()&&rnd(100)<25,/* 地点:大街 时机:白日 */
+       steps:[
+        {name:"大街 · 偶遇故人",who:"",text:"你在人群中忽然看见一个熟悉的身影。对方似乎也注意到了你，稍稍停下脚步。"},
+        {name:"大街 · 偶遇故人",who:"",text:"是父亲。他身边跟着一名随从，似乎刚办完事情，见到你时略有些意外。"}
+       ],
+       choices:[
+        {n:"A. 上前叙礼问安",run(){ addFav("fu",2); log("父亲点了点头：「出去逛，早些回府。」（父亲好感+2）","good"); }},
+        {n:"B. 禀报近日课业",run(){ addFav("fu",2); gainAttr("学识",2); log("父亲听了几句，没有多评，只说了句「继续用功」。（父亲好感+2，学识+2）","good"); }},
+        {n:"C. 恭敬退开",run(){ log("你行礼退开，没有多打扰。"); }}
+       ]},
+      {id:"dj_guren_wang",cond:()=>curAge()>=14&&isDay()&&rnd(100)<25,/* 地点:大街 时机:白日 */
+       steps:[
+        {name:"大街 · 偶遇故人",who:"",text:"你在人群中忽然看见一个熟悉的身影。对方似乎也注意到了你，稍稍停下脚步。"},
+        {name:"大街 · 偶遇故人",who:"",text:"是王氏。她正在挑选布料，身边跟着丫鬟，见到你后先是打量了你一眼。"}
+       ],
+       choices:[
+        {n:"A. 恭敬问安",run(){ addFav("wang",2); log("王氏淡淡应了，让你自去逛。（王氏好感+2）","good"); }},
+        {n:"B. 应答几句府中琐事",run(){ gainAttr("威望",2); log("你答得体面，王氏神色稍缓。（威望+2）","good"); }},
+        {n:"C. 行礼后离开",run(){ log("你行礼后离开了布料摊。"); }}
+       ]},
+      {id:"dj_qiandai",cond:()=>curAge()>=14&&isDay(),
+       steps:[
+        {name:"大街 · 被遗落的钱袋",who:"",text:"你在街边发现一个钱袋，拾起来时，里面传来银两碰撞的轻响。不远处，一个衣着朴素的妇人正焦急地翻找着什么。"},
+        {name:"大街 · 被遗落的钱袋",who:"",text:"她似乎还没有发现钱袋已经掉了。"}
+       ],
+       choices:[
+        {n:"A. 立即追上去将钱袋还给她",run(){ gainAttr("威望",2); log("妇人如梦初醒，感激不尽。（威望+2）","good"); }},
+        {n:"B. 先询问钱袋里装着什么",run(){ gainAttr("心机",2); log("你对了答案才递过去，妇人称是。（心机+2）","good"); }},
+        {n:"C. 将钱袋交给附近的店家，请其代为寻找失主",run(){ gainAttr("威望",2); log("店家应下，你方才离开。（威望+2）","good"); }}
+       ]}
+    ]
+  },
+  /* ---------- 府外·城隍庙 ---------- */
+  chenghuang:{special:[
+    {id:"ch_fengqian",cond:()=>curAge()>=13&&isDay(),
+     steps:[
+      {name:"城隍庙 · 风吹落的签",who:"",text:"你刚从签筒旁经过，一张签纸忽然被风吹落，飘到了脚边。你弯腰拾起，发现签纸上写着几句诗。「浮云散尽见青天，莫向歧途问旧缘。」你还没来得及细看，身后便传来一道温和的声音。"},
+      {name:"城隍庙 · 风吹落的签",who:"",text:"「姑娘，这是我的签。」你转过身，看见一位陌生女子正朝你伸出手。"}
+     ],
+     choices:[
+      {n:"A. 将签纸递还给她",run(){ gainAttr("威望",2); log("她接过签纸，笑了笑。（威望+2）","good"); }},
+      {n:"B. 好奇询问签文是什么意思",run(){ gainAttr("学识",2); log("她念了两句，说得玄妙。（学识+2）","good"); }},
+      {n:"C. 笑着说自己也觉得这签文有趣",run(){ gainAttr("心机",2); log("她多看了你一眼，转身走了。（心机+2）","good"); }}
+     ]},
+    {id:"ch_weimu",cond:()=>curAge()>=13,
+     steps:[
+      {name:"城隍庙 · 为母祈福",who:"",text:"你跪在蒲团上，双手合十。香烟袅袅升起，你想起西厢房里常年不大出门的小娘。这些年，她似乎总是在生病，也总是一个人默默承受着许多事情。"},
+      {name:"城隍庙 · 为母祈福",who:"",text:"你没有求什么大富大贵，只希望她往后的日子能少些病痛，多些安稳。离开时，庙祝递给你一枚平安符。"}
+     ],
+     choices:[
+      {n:"A. 将平安符带回去送给小娘",run(){ bagAdd("charm_001"); addFav("liu",2); log("你收好平安符，想着回去交给小娘。（得「平安符」×1，母亲好感+2）","good"); }},
+      {n:"B. 自己收好平安符",run(){ bagAdd("charm_001"); log("你把平安符贴身收好。（得「平安符」×1）","good"); }},
+      {n:"C. 再为小娘添一些香火钱（银两-5）",run(){ if(st.money<5){log("银钱不够。","bad");return;} st.money-=5; log("你又添了些香火钱，为小娘多求了一炷平安。（银钱-5）"); }}
+     ]},
+    {id:"ch_hy_my",cond:()=>curAge()>=13&&isDay()&&(st.month===1||st.month===2)&&!st.huiSeen[st.year+":my"]&&rnd(100)<25,/* 地点:城隍庙庙会 时机:庙会期间白日 */
+     steps:[
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"你正沿着摊位慢慢往前走，忽然听见一道熟悉的声音。「这个也太素了些，换一个。」"},
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"你抬眼望去，正见X明玉站在花灯摊前，手里拿着一盏兔子灯，正皱着眉头挑选。她身边的丫鬟已经抱着两盏灯，显然是陪着挑了许久。X明玉一转头，也看见了你。「咦？你怎么也在这里？」"},
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"她上下打量你一番，目光落在你的衣裙上。「今日倒是穿得齐整。既然碰见了，便陪我逛一会儿吧。」"}
+     ],
+     choices:[
+      {n:"A. 欣然陪她挑花灯",run(){ addFav("mingyu",4); st.huiSeen[st.year+":my"]=true; log("明玉拉着你挑了一路，心情大好。（长姐好感+4）","good"); }},
+      {n:"B. 夸赞她手里的兔子灯",run(){ addFav("mingyu",2); st.huiSeen[st.year+":my"]=true; log("明玉嘴角微扬：「我也觉得不错。」（长姐好感+2）","good"); }},
+      {n:"C. 提议去猜灯谜",run(){ gainAttr("学识",2); addFav("mingyu",2); st.huiSeen[st.year+":my"]=true; log("她有些犹豫，最后还是跟着你去了。（学识+2，长姐好感+2）","good"); }}
+     ]},
+    {id:"ch_hy_mh",cond:()=>curAge()>=13&&isDay()&&(st.month===1||st.month===2)&&!st.huiSeen[st.year+":mh"]&&rnd(100)<25,/* 地点:城隍庙庙会 时机:庙会期间白日 */
+     steps:[
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"庙会上的人比平日多了许多，你避开拥挤的人群，绕到一处相对清静的灯谜摊前。摊主正在向围观的人解释谜面，旁边有人已经猜出了答案，惹来一阵喝彩。店家换上一个新谜面，众人一筹莫展。"},
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"你正看着那张悬挂的谜纸苦苦思索时，忽然听见身旁有人开口，简单明了地答了谜底，还做了解释。你侧过头，发现X明珩正站在一旁。他手里拿着一张纸条，神色平静。见你望来，微微颔首。「你也来逛庙会？」"}
+     ],
+     choices:[
+      {n:"A. 夸他好厉害",run(){ gainAttr("学识",2); addFav("mingheng",2); st.huiSeen[st.year+":mh"]=true; log("他轻笑一声，把关键之处解释给你听。（学识+2，明珩好感+2）","good"); }},
+      {n:"B. 问他为何独自前来",run(){ addFav("mingheng",2); st.huiSeen[st.year+":mh"]=true; log("「人多，不必处处同行。随意走走，也能看见些平日见不到的东西。」（明珩好感+2）","good"); }},
+      {n:"C. 与他谈谈庙会上的灯谜",run(){ gainAttr("学识",2); st.huiSeen[st.year+":mh"]=true; log("他与主控谈了几句谜面典故。（学识+2）","good"); }}
+     ]},
+    {id:"ch_hy_fu",cond:()=>curAge()>=13&&isDay()&&(st.month===1||st.month===2)&&!st.huiSeen[st.year+":fu"]&&rnd(100)<25,/* 地点:城隍庙庙会 时机:庙会期间白日 */
+     steps:[
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"庙会上的人来人往，你正站在一处卖糖人的摊子前，忽然听见不远处传来熟悉的声音。「此事改日再谈。」"},
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"你循声望去，只见父亲正与一位男子站在街边。那男子向他拱手告辞，父亲转过身，恰好看见了你。他略有些意外。「你怎么在这里？」你上前行礼。"},
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"父亲看了看周围热闹的灯市，又看向你。「今日倒是热闹。既然出来了，便好好逛逛，不要走散了。」"}
+     ],
+     choices:[
+      {n:"A. 告诉父亲自己正在逛庙会",run(){ addFav("fu",2); st.huiSeen[st.year+":fu"]=true; log("「既如此，便多走走。只是人多，留心些。」（父亲好感+2）","good"); }},
+      {n:"B. 问父亲是否也来祈福",run(){ gainAttr("心机",2); st.huiSeen[st.year+":fu"]=true; log("「路过此处，便进来看看。」你没有继续追问。（心机+2）","good"); }},
+      {n:"C. 向父亲介绍刚才看到的灯谜",run(){ gainAttr("学识",2); addFav("fu",2); st.huiSeen[st.year+":fu"]=true; log("父亲听你说完，随口考了你一句典故。（学识+2，父亲好感+2）","good"); }}
+     ]},
+    {id:"ch_hy_wang",cond:()=>curAge()>=13&&isDay()&&(st.month===1||st.month===2)&&!st.huiSeen[st.year+":wang"]&&rnd(100)<25,/* 地点:城隍庙庙会 时机:庙会期间白日 */
+     steps:[
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"你绕过一处卖香囊的摊子，正要往前走，忽然看见前方有一行人停在庙门旁。为首的妇人衣饰端庄，鬓边珠钗在灯火下泛着微光。竟是王氏。她身边的丫鬟先看见了你，低声提醒了一句。"},
+      {name:"城隍庙 · 庙会偶逢",who:"",text:"王氏转过头来，目光落在你身上，随即露出一抹温和的笑意。「原来是你。」她看了看你，又看向周围热闹的街市。「今日庙会人多，你倒是有兴致。」"}
+     ],
+     choices:[
+      {n:"A. 恭敬问候，称赞王氏安排周到",run(){ addFav("wang",2); gainAttr("威望",2); st.huiSeen[st.year+":wang"]=true; log("王氏微微颔首：「不过是顺道来看看罢了。」（王氏好感+2，威望+2）","good"); }},
+      {n:"B. 回答自己只是随意走走",run(){ gainAttr("心机",2); st.huiSeen[st.year+":wang"]=true; log("「如此也好，出门在外，记得守些规矩。」（心机+2）","good"); }},
+      {n:"C. 询问王氏是否为府中祈福",run(){ gainAttr("学识",2); addFav("wang",1); st.huiSeen[st.year+":wang"]=true; log("「家宅安宁，自然是好事。」你顺势接了几句。（学识+2，王氏好感+1）","good"); }}
+     ]},
+    {id:"ch_laoren",cond:()=>curAge()>=14&&st.attrs["学识"]>=20,
+     steps:[
+      {name:"城隍庙 · 老人的故事",who:"",text:"你在庙中休息时，一位老人主动与你攀谈。老人说起许多年前京城发生过的一桩旧事，言语间似乎对当年的某户人家颇为熟悉。你听得认真，忍不住追问。"},
+      {name:"城隍庙 · 老人的故事",who:"",text:"老人却只是摇摇头。「都是陈年旧事了，知道得太多，未必是好事。」"}
+     ],
+     choices:[
+      {n:"A. 继续询问当年的事情",run(){ st.info+=2; log("老人不再开口了。（情报+2）"); }},
+      {n:"B. 请老人讲讲其中的历史典故",run(){ gainAttr("学识",2); log("典故倒是讲了，旧事一个字没提。（学识+2）","good"); }},
+      {n:"C. 不再追问，向老人道谢",run(){ gainAttr("威望",2); log("老人笑着摆摆手。（威望+2）","good"); }}
+     ]},
+    {id:"ch_tongqian",cond:()=>curAge()>=15&&!!st.flags.specialSign,
+     steps:[
+      {name:"城隍庙 · 同一支签",who:"",text:"你再次来到城隍庙，经过签筒时，忽然想起此前抽到的那支特殊签。你将签文念了一遍，庙祝听后沉默片刻。"},
+      {name:"城隍庙 · 同一支签",who:"",text:"「这签倒是少见。姑娘近来，可是有什么心事？」你没有立刻回答。庙祝却笑了笑：「签文是死的，人却是活的。往后如何，终究还要看自己的选择。」"}
+     ],
+     choices:[
+      {n:"A. 向他倾诉自己的困惑",run(){ gainAttr("威望",2); log("说完之后，你心里竟真的松快了些。（威望+2）","good"); }},
+      {n:"B. 询问特殊签的真正含义",run(){ gainAttr("学识",2); st.info+=2; log("庙祝说了些模棱两可的话。（学识+2，情报+2）","good"); }},
+      {n:"C. 笑着说自己只是随意抽签",run(){ log("庙祝也不再多言。"); }}
+     ]}
+  ]},
+
+  /* ---------- 府外·府巷（情缘拜访地） ---------- */
+  fuxiang:{
+    plain:"你在巷子里慢慢走着，青石板上落着两三片叶子。",
+    normal:[
+      {t:"巷口的狸猫蹭了蹭你的裙角，你蹲下来摸了摸它。（容貌+2）",fx(){gainAttr("容貌",2);}},
+      {t:"巷中人家晾晒的衣裳在风里轻轻摆动，你听见邻家婆子哼着小调。（情报+2）",fx(){st.info+=2;}},
+      {t:"墙头探出一枝花来，你驻足看了一瞬。（才艺+2）",fx(){gainAttr("才艺",2);}}
+    ],
+    special:[
+      {id:"fx_yuanfen",cond:()=>!st.flags.fuxiang_seen&&rnd(100)<30,
+       steps:[
+        {name:"府巷 · 巷口茶摊",who:"",text:"巷子深处有个茶摊，摊主是位上了年纪的婆婆。她瞧见你，笑眯眯地招手：「姑娘面生得很，头一回来这条巷子吧？」"},
+        {name:"府巷 · 巷口茶摊",who:"",text:"她给你倒了盏粗茶，慢慢地说：「这条巷子看着窄，住的人家可不少。往后啊，姑娘常来走走——有些缘分，就是要走窄路才遇得上的。」"},
+        {name:"府巷 · 巷口茶摊",who:"",text:"你谢过婆婆，心里却把这句话记下了。这条巷子，往后怕是要常来。（情缘·伏笔）"}
+       ],
+       choices:[
+        {n:"A. 多坐一会儿，听婆婆讲巷子里的故事",run(){ st.flags.fuxiang_seen=true; st.info+=2; log("婆婆的故事里有好几户人家的名字。（情报+2，情缘·伏笔）","good"); }},
+        {n:"B. 笑着应下，改日常来",run(){ st.flags.fuxiang_seen=true; log("「多谢婆婆，我改日再来。」（情缘·伏笔）","dim"); }}
+       ]}
+    ]
+  },
+};
+
+/* ===== 事件图鉴（剧情重写后在此登记事件） ===== */
+const EVENTS=[
+  {n:"入学风波",d:()=>!!st.flags.ruXue,c:"十三岁那年九月，府里总该有人提起你上学的事。"},
+  {n:"故人不识我",d:()=>!!st.flags.met_shen,c:"入了私塾、上过些课业，会遇见一位同窗口中传闻极好的公子。"},
+  {n:"将军回朝",d:()=>!!st.flags.jiangHuiChao,c:"十四岁那年六月，京中会有一桩人人议论的大事。"},
+  {n:"弓鸣初见",d:()=>!!st.flags.met_chen,c:"骑射课换了教习，第一堂课总要见面的。"}
+];
+function showEventsModal(){
+  const rows=EVENTS.map(e=>{
+    const done=e.d();
+    return `<div class="prow">
+      <div class="pname" style="${done?"":"color:var(--ink2)"}"><span style="color:${done?"var(--green-d)":"var(--ink2)"};margin-right:6px">${done?"✓":"··"}</span>${e.n}</div>
+      <div class="pdesc">${done?"已触发。":e.c}</div>
+    </div>`;
+  }).join("");
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>事 件</h3>
+    <p class="dim" style="margin-top:2px">走过的路留痕于此。未触发者，条件到了，自然会来寻你。</p>
+    ${rows||`<p class="dim" style="margin-top:12px">事件图鉴——剧情重写后在此点亮。</p>`}
+    <div class="choices"><button class="choice" id="eventsClose">关 闭</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#eventsClose").onclick=()=>o.remove();
+}
+function runAct(a,o){
+  const errBox=o.querySelector("#actErr");
+  const fail=m=>{ if(errBox)errBox.textContent=m; };
+  const g=a.check?a.check():null;
+  if(g) return fail(g);
+  if(st.ap<=0) return fail("夜阑人静，今日事已尽——转旬之后再来。");
+  if(a.money&&st.money<a.money) return fail("银钱不够。");
+  LOGREDIR=true; a.run(); LOGREDIR=false;
+  countEvent();
+  save(); renderPanel(); o.remove(); flushRes();
+}
+function showFeastModal(){
+  const sh=SHOPS.feast;
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>醉仙楼 · 点菜</h3>
+    <p style="margin-top:2px">银钱 <b class="gold">${st.money}</b> 两 · 点一样，打包带回府给小娘</p>
+    <div id="shopList"></div>
+    <div class="choices"><button class="choice" id="shopClose">离 开</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#shopClose").onclick=()=>o.remove();
+  const renderShop=()=>{
+    $("#shopList").innerHTML=sh.items.map(id=>{
+      const it=ITEMS[id];
+      return `<div class="shop-row">
+        <div class="shop-info"><b>${it.n}</b> · ${it.price} 两<small>${it.d||it.use}</small></div>
+        <button class="choice shop-buy" data-buy="${id}">购 买</button>
+      </div>`;}).join("");
+    document.querySelectorAll("#shopList button[data-buy]").forEach(b=>b.onclick=()=>{
+      const id=b.dataset.buy, it=ITEMS[id];
+      if(st.money<it.price){
+        $("#shopList").insertAdjacentHTML("afterbegin",
+          `<p style="color:var(--red);font-size:12.5px;margin-top:8px">银钱不够——还差${it.price-st.money}两。</p>`);
+        return;
+      }
+      st.money-=it.price;
+      bagAdd(id);
+      LOGREDIR=true;
+      log(`你点了「${it.n}」，打包带回了府。（银钱-${it.price}，已收入仓库——给小娘吃才有效）`);
+      LOGREDIR=false;
+      countEvent();
+      save(); o.remove(); showFeastModal(); flushRes();
+    });
+  };
+  renderShop();
+}
+function showPlace(p){
+  if(p.lock&&st.attrs[p.lock[0]]<p.lock[1]){
+    const o=document.createElement("div");
+    o.className="overlay";
+    o.innerHTML=`<div class="modal">
+      <h3>${p.n.replace("X",SURE())}</h3>
+      <p>${p.lockText||"此地暂不可入内。"}</p>
+      <div class="choices"><button class="choice" id="plClose">离 开</button></div>
+    </div>`;
+    document.body.appendChild(o);
+    $("#plClose").onclick=()=>o.remove();
+    return;
+  }
+  if(p.n==="私塾"){
+    const gate=(msg)=>{const o=document.createElement("div");o.className="overlay";o.innerHTML=`<div class="modal"><h3>私 塾</h3><p>${msg}</p><div class="choices"><button class="choice" id="plClose">离 开</button></div></div>`;document.body.appendChild(o);$("#plClose").onclick=()=>o.remove();};
+    if(!st.enrolled){ gate("你尚未进学，私塾的课程与你无缘。"); return; }
+    if(st.month<9&&!(st.flags.jiangHuiChao&&st.month>=6&&curAge()>=14)){ gate("私塾的课，九月才开。眼下还未到开课的时节。"); return; }
+    if(!isMorning()){ gate("黄昏之后，塾门已闭，先生早歇了。明日请早。"); return; }
+    if(st.month===12&&st.examYear!==st.year&&st.examSkip!==st.year+"-"+st.month){
+      stageModal("私塾 · 年度小考","腊月已至，私塾年度小考到了。先生拍了拍戒尺：「这一年学得如何，考了才知道。」",[
+        {n:"参加考试（不耗行动次数）",run(){
+          const avg=Math.round((st.wenShi+st.shuLi+st.qiShe)/3);
+          st.examYear=st.year;
+          if(avg>=70){ gainAttr("威望",4); st.money+=50; log("甲等·优异！先生当众称赞你的文章与答卷，同窗纷纷投来赞许的目光。（威望+4，银两+50，私塾优异评价）","good"); }
+          else if(avg>=40){ gainAttr("学识",2); log("乙等·良好。先生看过答卷后点了点头，虽还有不足，但也算学有所成。（学识+2，私塾良好评价）","good"); }
+          else{ log("丙等·平平。答卷上留下了不少批注，你看着那些错漏之处，暗暗决定往后要更加用功。（无额外奖励）","dim"); }
+        }},
+        {n:"这次先不考",run(){ st.examSkip=st.year+"-"+st.month; }}
+      ]);
+      return;
+    }
+  }
+  const o=document.createElement("div");
+  o.className="overlay";
+  const acts=(p.acts||[]).map(id=>{
+    const a=ACTS[id];
+    return `<button class="choice" data-act="${id}">${a.n}${a.cd?`<small>${a.cd}</small>`:""}</button>`;
+  }).join("");
+  o.innerHTML=`<div class="modal">
+    <h3>${p.n.replace("X",(esc(st.name).slice(0,1))||"沈")}</h3>
+    ${p.long?`<p>${p.long}</p>`:""}
+    ${acts?`<div class="choices" style="margin-top:14px">${acts}<div class="err" id="actErr"></div></div>`
+          :`<p class="dim" style="margin-top:10px">此处暂无可做事项。</p>`}
+    <div class="choices"><button class="choice" id="plClose">离 开</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#plClose").onclick=()=>o.remove();
+  o.querySelectorAll("button[data-act]").forEach(b=>b.onclick=()=>runAct(ACTS[b.dataset.act],o));
+}
+
+function showAttrsModal(){
+  const a=st.attrs;
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>属 性</h3>
+    ${ATTRS.map(x=>`<div class="attr-row">
+      <span class="attr-name">${x}</span>
+      <div class="attr-bar"><div class="attr-fill" style="width:${a[x]}%"></div></div>
+      <span class="attr-val">${a[x]}</span>
+      <span class="attr-tier">${tier(a[x])}</span>
+    </div>`).join("")}
+    <hr class="divider">
+    <p style="font-size:12px;color:var(--ink2);line-height:1.7;margin-top:4px">一日四时：清晨→正午→黄昏→深夜 · 每做2件事时辰推进 · 每旬恢复 4/4 · 剧情不消耗 · 一月三旬</p>
+    <p class="dim">设计者面板：狠性 ${st.hen} · 情报 ${st.info} · 厨艺 ${st.cook} · 下人好感 ${st.servFav} · 压力 ${st.pressure} · 气质 ${st.qizhi} · 私塾 文史${st.wenShi}/数理${st.shuLi}/骑射${st.qiShe}</p>
+    <div class="choices"><button class="choice" id="attrClose">关闭</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#attrClose").onclick=()=>o.remove();
+}
+function showPeopleModal(){
+  const fs=(esc(st.name).slice(0,1))||"沈";
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>人 物</h3>
+    <div id="ppBody"></div>
+    <div class="choices"><button class="choice" id="ppClose">关闭</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#ppClose").onclick=()=>o.remove();
+  const statRow=(l,v)=>`
+    <div class="nar-row">
+      <span class="nar-name">${l}</span>
+      <div class="nar-bar"><div style="width:${Math.min(100,v)}%"></div></div>
+      <span class="nar-val">${v}</span>
+    </div>`;
+  const favColor=f=>f>=40?"var(--green-d)":f<0?"var(--red)":"inherit";
+  const render=()=>{
+    let body;
+    if(peopleTab==="main"){
+      const loveSlots=[{id:"shen",flag:"met_shen"},{id:"chen",flag:"met_chen"}];
+      body=`
+      <div class="map-tabs" style="margin-top:4px">
+        <button class="map-tab on" data-t="main">主线人物</button>
+        <button class="map-tab" data-t="side">支线人物</button>
+      </div>
+      ${Array.from({length:LOVER_SLOTS},(_,i)=>{
+        const L=loveSlots[i];
+        const p=L?NPCS.find(x=>x.id===L.id):null;
+        if(!L||!p||!st.flags[L.flag]) return `
+        <div class="prow">
+          <div class="pname mname">？？？</div>
+          <div class="pdesc">缘分未至——你们尚未相遇。</div>
+        </div>`;
+        return `
+        <div class="prow">
+          <div class="pname mname">${p.n}<span class="prole">${p.r} · ${p.age}</span></div>
+          <div class="pline">对我的好感度：<b style="color:${favColor(st.fav[p.fav])}">${st.fav[p.fav]}</b> · ${LOVE_STAGE(st.fav[p.fav])}</div>
+          <button class="choice giftbtn" data-lover="${p.id}">查 看</button>
+          <button class="choice giftbtn" data-gift="${p.id}">送 礼</button>
+        </div>`;
+      }).join("")}
+      <p class="dim" style="margin-top:10px">情缘线规划中：共五位——府巷的门户，为相识之人敞开。</p>`;
+    }else{
+      body=`
+      <div class="map-tabs" style="margin-top:4px">
+        <button class="map-tab" data-t="main">主线人物</button>
+        <button class="map-tab on" data-t="side">支线人物</button>
+      </div>
+      ${NPCS.map(p=>`<div class="prow">
+        <div class="pname">${p.n.replace("X",fs)}<span class="prole">${p.r} · ${p.age}</span></div>
+        ${p.d?`<div class="pdesc">${p.d}</div>`:""}
+        ${ATTRS.filter(a=>!p.hide.includes(a)).map(a=>statRow(a,p.stats[a])).join("")}
+        ${p.id==="liu"?`<div class="pline">小娘病势：<b style="color:${st.motherHp>=75?"var(--red)":"inherit"}">${st.motherHp}</b>（数值越大病越重）</div>`:""}
+        <div class="pline">对我的好感度：<b style="color:${favColor(st.fav[p.fav])}">${st.fav[p.fav]}</b></div>
+        ${st.giftKnown[p.id]&&p.prefHint?`<div class="pline" style="opacity:.85">${p.prefHint}</div>`:""}
+        <button class="choice giftbtn" data-gift="${p.id}">送 礼</button>
+      </div>`).join("")}`;
+    }
+    $("#ppBody").innerHTML=body;
+    document.querySelectorAll("#ppBody .map-tab").forEach(b=>b.onclick=()=>{ peopleTab=b.dataset.t; render(); });
+    document.querySelectorAll("#ppBody button[data-lover]").forEach(b=>b.onclick=()=>{
+      const p=NPCS.find(x=>x.id===b.dataset.lover);
+      showLoverDetail(p,fs);
+    });
+    document.querySelectorAll("#ppBody button[data-gift]").forEach(b=>b.onclick=()=>{
+      const p=NPCS.find(x=>x.id===b.dataset.gift);
+      document.querySelectorAll(".overlay").forEach(x=>x.remove());
+      showGiftModal(p,fs,()=>showPeopleModal());
+    });
+  };
+  render();
+}
+/* ===== 情缘专属页（12/18她点单：触发后人物实时现身+查看专属好感剧情）===== */
+const LOVE_STAGE=f=>f<10?"萍水":f<30?"初识":f<50?"渐熟":f<70?"相知":f<85?"倾心":"情深";
+const LOVE_SCENES={
+  shen:{hook:"那份熟悉感只有他自己知道——而未尽之言，或许会在私塾的某个午后有了下文。",
+        scenes:[{id:"ss_shen",n:"故人不识我",c:"私塾课后，同窗口中传闻极好的沈公子。"}]},
+  chen:{hook:"骑射场上的规矩还没教完。等你弓马娴熟之日，或有一同策马之时。",
+        scenes:[{id:"ss_chen",n:"弓鸣初见",c:"将军回朝后，骑射课换了年轻的教习。"}]}
+};
+function showLoverDetail(p,fs){
+  const L=LOVE_SCENES[p.id]||{hook:"",scenes:[]};
+  const f=st.fav[p.fav];
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>${p.n}</h3>
+    <p class="dim" style="margin-top:2px">${p.r} · ${p.age}</p>
+    <div class="pline" style="margin-top:10px">好感 <b style="font-size:20px;color:${f>=40?"var(--green-d)":f<0?"var(--red)":"inherit"}">${f}</b>　<span style="opacity:.8">${LOVE_STAGE(f)}</span></div>
+    ${L.scenes.map(s=>{
+      const done=(st.sceneLog||{})[s.id];
+      return done
+        ?`<button class="choice giftbtn" data-replay="${s.id}">重温 · ${s.n}</button>`
+        :`<div class="pdesc" style="color:var(--ink2)">·· ${s.c}</div>`;
+    }).join("")}
+    <div class="pdesc" style="margin-top:10px;color:var(--ink2)">${L.hook}</div>
+    <div class="choices"><button class="choice" id="lvClose">关 闭</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#lvClose").onclick=()=>o.remove();
+  document.querySelectorAll("[data-replay]").forEach(b=>b.onclick=()=>{
+    const steps=(st.sceneLog||{})[b.dataset.replay];
+    if(!steps) return;
+    o.remove();
+    playScene(steps,[{n:"合上回忆",run(){}}]);
+  });
+}
+function showGiftModal(p,fs,reopen){
+  const name=p.n.replace("X",fs);
+  const mIdx=st.year*12+st.month;
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>送礼 · ${name}</h3>
+    <p style="margin-top:2px">银钱 <b class="gold">${st.money}</b> 两 · 每人每月限送一次</p>
+    <div id="giftList"></div>
+    <div class="choices"><button class="choice" id="gClose">关 闭</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#gClose").onclick=()=>o.remove();
+  const renderGifts=()=>{
+    const sent=st.giftCd[p.id]===mIdx;
+    $("#giftList").innerHTML=(sent
+      ?`<p class="dim" style="margin-top:8px">这个月已经送过礼了。太殷勤，反倒掉价。</p>`
+      :GIFTS.map(g=>{
+        return `<button class="choice" data-g="${g.id}">${g.n} · ${g.price} 两
+          <small>${g.d}</small></button>`;
+      }).join("")
+    )+(st.giftKnown[p.id]&&p.prefHint?`<p class="dim" style="margin-top:8px">${p.prefHint}</p>`:"");
+    document.querySelectorAll("#giftList button[data-g]").forEach(b=>b.onclick=()=>{
+      const g=GIFTS.find(x=>x.id===b.dataset.g);
+      const pref=p.pref===g.id, gain=pref?g.fav*2:g.fav;
+      if(st.money<g.price){
+        $("#giftList").insertAdjacentHTML("afterbegin",
+          `<p style="color:var(--red);font-size:12.5px;margin-top:8px">银钱不够——还差${g.price-st.money}两。</p>`);
+        return;
+      }
+      st.money-=g.price;
+      st.fav[p.fav]+=gain;
+      st.giftCd[p.id]=mIdx;
+      st.giftKnown[p.id]=true;
+      if(st.ap<=0){
+        $("#giftList").insertAdjacentHTML("afterbegin",
+          `<p style="color:var(--red);font-size:12.5px;margin-top:8px">夜阑时尽——转旬之后再送礼吧。</p>`);
+        return;
+      }
+      st.money-=g.price;
+      st.fav[p.fav]+=gain;
+      st.giftCd[p.id]=mIdx;
+      st.giftKnown[p.id]=true;
+      LOGREDIR=true;
+      log(`你给${name}送了${g.n}。（好感度+${gain}）`,"good");
+      if(pref) log(`${name}分明很喜欢这份礼。`,"dim");
+      LOGREDIR=false;
+      countEvent();
+      save();
+      o.remove(); reopen(); flushRes();
+    });
+  };
+  renderGifts();
+}
+const slotKey=i=>"quedengzhi-slot-"+i;
+const slotSummary=s=>`${esc(s.name)} · 第${cn(s.year)}年${MONTHS[s.month-1]}${XUNS[s.xun-1]} · ${s.money}两`;
+function patchSave(s){
+  if(!s.sevFlip){ s.sevFlip=true; s.motherHp=(s.motherHp==null)?40:100-s.motherHp; }
+  if(!s.bag||typeof s.bag!=="object"||Array.isArray(s.bag)){
+    const nb={};
+    if(Array.isArray(s.bag)){
+      const M2={"桂花糕":"food_001","点心":"food_003","药（一剂）":"med_006","燕窝":"food_012","珠花":"jewel_006","家常小菜":"cook_004","合格菜肴":"cook_005","精细糕点":"cook_006","糊汤底":"cook_001","塌糕":"cook_002","焦粥":"cook_003"};
+      s.bag.forEach(it=>{const mid=M2[it.name];if(mid)nb[mid]=(nb[mid]||0)+1;});
+    }
+    s.bag=nb;
+  }
+  if(!s.pawnLog)s.pawnLog=[];
+  if(!s.equip)s.equip={};
+  if(s.hen==null)s.hen=0;
+  if(!s.fav)s.fav={fu:0,liu:0,wang:0,mingyu:0,mingheng:0,zhang:0};
+  if(s.fav.fu==null)s.fav.fu=0;
+  if(s.fav.liu==null)s.fav.liu=0;
+  if(s.fav.shen==null)s.fav.shen=0;
+  if(s.fav.chen==null)s.fav.chen=0;
+  if(s.sceneLog==null)s.sceneLog={};
+  if(!s.giftCd)s.giftCd={};
+  if(!s.giftKnown)s.giftKnown={};
+  if(s.cook==null)s.cook=0;
+  if(s.info==null)s.info=0;
+  if(s.servFav==null)s.servFav=0;
+  if(s.luckIdx==null)s.luckIdx=0;
+  if(s.pavBan==null)s.pavBan="";
+  if(s.snackXun==null)s.snackXun="";
+  if(s.trace==null)s.trace=false;
+  if(s.pawned==null)s.pawned=false;
+  if(s.bracelet==null)s.bracelet=true;
+  if(s.truth==null)s.truth=false;
+  if(s.fortuneSeen==null)s.fortuneSeen=false;
+  if(s.route==null)s.route="";
+  if(s.ap==null){s.ap=4;s.acts=0;}
+  if(s.enrolled==null)s.enrolled=false;
+  if(s.event2Done==null)s.event2Done=false;
+  if(s.introDone==null)s.introDone=false;
+  if(s.event1Done==null)s.event1Done=false;
+  if(s.dreamSeen==null)s.dreamSeen=false;
+  if(s.readN==null)s.readN=0;
+  if(s.mohenYm==null)s.mohenYm="";
+  if(s.flags==null)s.flags={};
+  if(s.pressure==null)s.pressure=50;
+  if(s.qizhi==null)s.qizhi=0;
+  if(!s.spCd)s.spCd={};
+  if(s.weather==null)s.weather="晴";
+  if(s.wenShi==null)s.wenShi=0;
+  if(s.shuLi==null)s.shuLi=0;
+  if(s.qiShe==null)s.qiShe=0;
+  if(s.examYear==null)s.examYear=0;
+  if(s.examSkip==null)s.examSkip="";
+  if(s.lastSign==null)s.lastSign="";
+  if(!s.huiSeen)s.huiSeen={};
+  if(s.attrs&&s.attrs["口才"]!=null&&s.attrs["学识"]==null){s.attrs["学识"]=s.attrs["口才"];delete s.attrs["口才"];}
+  return s;
+}
+
+function showShopModal(sid){
+  const sh=SHOPS[sid];
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>${sh.n}</h3>
+    <p style="margin-top:2px">银钱 <b class="gold">${st.money}</b> 两 · 购买后收进背包</p>
+    <div id="shopList"></div>
+    <div class="choices"><button class="choice" id="shopClose">离 开</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#shopClose").onclick=()=>o.remove();
+  const renderShop=()=>{
+    $("#shopList").innerHTML=sh.items.map(id=>{
+      const it=ITEMS[id];
+      return `<div class="shop-row">
+        <div class="shop-info"><b>${it.n}</b> · ${it.price} 两<small>${it.use}｜来源：${it.src}</small></div>
+        <button class="choice shop-buy" data-buy="${id}">购 买</button>
+      </div>`;}).join("");
+    document.querySelectorAll("#shopList button[data-buy]").forEach(b=>b.onclick=()=>{
+      const id=b.dataset.buy, it=ITEMS[id];
+      if(st.money<it.price){
+        $("#shopList").insertAdjacentHTML("afterbegin",
+          `<p style="color:var(--red);font-size:12.5px;margin-top:8px">银钱不够——还差${it.price-st.money}两。</p>`);
+        return;
+      }
+      st.money-=it.price;
+      bagAdd(id);
+      if(sid==="med")st.flags.boughtMed=true;
+      LOGREDIR=true;
+      log(`你买了「${it.n}」，收进了背包。（银钱-${it.price}）`);
+      LOGREDIR=false;
+      if(sid==="med")countEvent();
+      save(); o.remove(); showShopModal(sid); flushRes();
+      if(sid==="med"&&!st.flags.oldRx&&rnd(100)<20){
+        o.remove();
+        playScene([
+          {name:"医馆 · 旧药方",who:"",text:"你在柜台前挑选药材时，忽然想起小娘平日服用的药方。你向掌柜报出其中几味药材的名字，掌柜听后仔细想了想，说其中有一味药近来品质不大好，若是长期服用，最好请大夫重新看看药方。"},
+          {name:"医馆 · 旧药方",who:"",text:"你将这件事记在了心里。"}
+        ],[
+          {n:"记下了",run(){ st.flags.oldRx=true; st.flags.mother_prescription_clue=true; st.info+=2; log("你将这件事记在了心里。（情报+2，flag「母亲的药方」）","dim"); }}
+        ]);
+      }
+    });
+  };
+  renderShop();
+}
+function showBagModal(){
+  const fixed=[];
+  if(st.enrolled) fixed.push({n:"书箱",d:"笔墨、两本启蒙书、《女诫》——上学的行头。"});
+  if(st.bracelet) fixed.push({n:"母亲的旧银镯",d:"柳氏的陪嫁。恒昌当死当可得十二两——当掉，就再也没有了。"});
+  if(st.trace) fixed.push({n:"沾了油渍的袖口",d:"偷吃留下的痕迹。日后若被查问，恐怕败露。"});
+  const ids=Object.keys(ITEMS).filter(id=>bagCnt(id)>0);
+  const rows=ids.map(id=>{
+    const it=ITEMS[id],c=bagCnt(id);
+    const useBtn=it.eff>0?`<button class="choice giftbtn" data-use="${id}">给小娘</button>`:"";
+    const giftBtn=it.quest?"":`<button class="choice giftbtn" data-gifti="${id}">赠 送</button>`;
+    const sellBtn=(it.sell&&!it.quest)?`<button class="choice giftbtn" data-sell="${id}">出售 · ${sellVal(id)}两</button>`:"";
+    return `<div class="prow">
+      <div class="pname">${it.n} ×${c}</div>
+      <div class="pdesc">${it.d||it.use}</div>
+      <div class="pdesc dim" style="font-size:11px">来源：${it.src}${it.quest?" · 剧情物品，不可出售典当":""}</div>
+      ${useBtn}${giftBtn}${sellBtn}
+    </div>`;
+  }).join("");
+  const body=(fixed.length||rows.length)
+    ?fixed.map(x=>`<div class="prow"><div class="pname">${x.n}</div><div class="pdesc">${x.d}</div></div>`).join("")+(rows.length?`<hr class="divider">`+rows:"")
+    :`<p class="dim" style="margin-top:10px">屋里空荡荡的——除了几件旧衣，什么都没有。</p>`;
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>仓 库</h3>
+    ${body}
+    <div class="choices"><button class="choice" id="bagClose">关 闭</button></div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#bagClose").onclick=()=>o.remove();
+  o.querySelectorAll("button[data-use]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.use, it=ITEMS[id];
+    if(st.ap<=0){
+      b.insertAdjacentHTML("afterend",`<p style="color:var(--red);font-size:12.5px;margin-top:6px">夜阑时尽——转旬之后再给小娘吧。</p>`);
+      return;
+    }
+    if(!it||it.eff<=0) return;
+    bagSub(id);
+    LOGREDIR=true;
+    st.motherHp=Math.max(0,Math.min(100,st.motherHp-it.eff));
+    if(String(id).startsWith("med")){
+      log(`你亲自给小娘煎了药，看着她喝下去。（小娘病势-${it.eff}）`,"good");
+    }else{
+      log(`小娘吃了你带回来的「${it.n}」，气色好了些。（小娘病势-${it.eff}）`,"good");
+    }
+    LOGREDIR=false;
+    countEvent(); save(); o.remove(); renderPanel(); flushRes();
+  });
+  o.querySelectorAll("button[data-sell]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.sell, it=ITEMS[id];
+    const v=sellVal(id);
+    bagSub(id); st.money+=v;
+    if(it.cat==="首饰"||it.cat==="旧物") st.pawnLog.push({id,n:it.n,m:v});
+    LOGREDIR=true;
+    log(`你把「${it.n}」卖给了商铺。（银钱+${v}）`,"good");
+    LOGREDIR=false;
+    save(); o.remove(); renderPanel(); flushRes();
+  });
+  o.querySelectorAll("button[data-gifti]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.gifti, it=ITEMS[id];
+    o.remove();
+    stageModal("赠送 · 送给谁？",`把「${it.n}」送给谁？`,[
+      ...NPCS.map(p=>({
+        n:`${p.n.replace("X",(esc(st.name).slice(0,1))||"沈")}（好感 ${st.fav[p.fav]}）`,
+        run(){
+          bagSub(id);
+          const g=giftFav(it.price);
+          addFav(p.fav,g);
+          log(`你把「${it.n}」送给了${p.n.replace("X",(esc(st.name).slice(0,1))||"沈")}。（好感+${g}）`,"good");
+        }
+      })),
+      {n:"离开（不赠送）",run(){}}
+    ]);
+  });
+}
+function showSaveModal(){
+  const o=document.createElement("div");
+  o.className="overlay";
+  o.innerHTML=`<div class="modal">
+    <h3>存 档</h3>
+    <p style="margin-top:2px">游戏随时自动保存当前进度；下面三个档位可手动存入与读取。</p>
+    <div id="slotList"></div>
+    <div class="choices">
+      <button class="choice" id="wipeBtn" style="color:var(--red)">重开 · 清空当前进度重新捏人</button>
+      <button class="choice" id="svClose">关闭</button>
+    </div>
+  </div>`;
+  document.body.appendChild(o);
+  $("#svClose").onclick=()=>o.remove();
+  $("#wipeBtn").onclick=()=>{
+    if(confirm("确定清空当前进度重新开始？")){localStorage.removeItem(KEY);location.reload()}
+  };
+  const renderSlots=()=>{
+    $("#slotList").innerHTML=[1,2,3].map(i=>{
+      const raw=localStorage.getItem(slotKey(i));
+      if(raw){
+        let s=null; try{s=JSON.parse(raw)}catch(e){}
+        if(s) return `<div class="prow">
+          <div class="pname">档位${CN[i-1]}<span class="prole">${slotSummary(s)}</span></div>
+          <div class="slot-ops">
+            <button class="choice" data-op="save" data-i="${i}">覆盖存入</button>
+            <button class="choice" data-op="load" data-i="${i}">读取</button>
+            <button class="choice" data-op="del" data-i="${i}" style="color:var(--red)">删除</button>
+          </div></div>`;
+      }
+      return `<div class="prow">
+        <div class="pname">档位${CN[i-1]}<span class="prole">空</span></div>
+        <div class="slot-ops"><button class="choice" data-op="save" data-i="${i}">存入此档</button></div></div>`;
+    }).join("");
+    document.querySelectorAll("#slotList button[data-op]").forEach(b=>b.onclick=()=>{
+      const i=b.dataset.i, op=b.dataset.op;
+      if(op==="save"){
+        if(localStorage.getItem(slotKey(i))&&!confirm(`档位${CN[i-1]}已有存档，覆盖？`))return;
+        localStorage.setItem(slotKey(i),JSON.stringify(st));
+        o.remove(); showSaveModal();
+      }else if(op==="load"){
+        try{
+          st=patchSave(JSON.parse(localStorage.getItem(slotKey(i))));
+          save(); o.remove(); renderPanel();
+        }catch(e){ alert("存档损坏，无法读取"); }
+      }else if(op==="del"){
+        if(!confirm(`确定删除档位${CN[i-1]}？`))return;
+        localStorage.removeItem(slotKey(i));
+        o.remove(); showSaveModal();
+      }
+    });
+  };
+  renderSlots();
+}
+
+/* ===== 音效（纯代码合成，无音频文件）===== */
+let AC=null, muted=false;
+function ac(){
+  if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended") AC.resume();
+  return AC;
+}
+function tone(freq,dur,type,vol,drop){
+  if(muted) return;
+  try{
+    const c=ac(), o=c.createOscillator(), g=c.createGain();
+    o.type=type||"sine"; o.frequency.setValueAtTime(freq,c.currentTime);
+    if(drop) o.frequency.exponentialRampToValueAtTime(drop,c.currentTime+dur);
+    g.gain.setValueAtTime(vol||.12,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime+dur);
+  }catch(e){}
+}
+const sfx={
+  tick(){ tone(1250,.06,"triangle",.07) },                       // 普通按钮：轻哒
+  plus(){ tone(880,.07,"triangle",.09) },                        // 属性＋：高一声
+  minus(){ tone(620,.07,"triangle",.09) },                       // 属性−：低一声
+  pluck(){ tone(392,.28,"triangle",.13,196);                     // 入府/结束本旬：古筝拨弦感
+           tone(784,.16,"sine",.05,392) }
+};
+/* BGM：等她自己提供音频文件后接入 */
+function initSfx(){
+  const b=document.createElement("button");
+  b.className="sfx-toggle"; b.id="sfxBtn";
+  muted=localStorage.getItem(MUTE_KEY)==="1";
+  b.textContent=muted?"音 · 关":"音 · 开";
+  b.onclick=()=>{
+    muted=!muted;
+    localStorage.setItem(MUTE_KEY,muted?"1":"0");
+    b.textContent=muted?"音 · 关":"音 · 开";
+    if(!muted) sfx.tick();
+  };
+  document.body.appendChild(b);
+}
+document.addEventListener("pointerdown",e=>{
+  const b=e.target.closest("button");
+  if(!b || b.classList.contains("sfx-toggle")) return;
+  if(b.classList.contains("step")) (b.dataset.d==="1"?sfx.plus():sfx.minus());
+  else if(b.classList.contains("btn-primary")||b.classList.contains("btn-end")) sfx.pluck();
+  else sfx.tick();
+});
+
+/* ===== 启动 ===== */
+function boot(){
+  try{
+    const s=localStorage.getItem(KEY);
+    if(s){
+      st=patchSave(JSON.parse(s));
+      renderPanel();
+      return;
+    }
+  }catch(e){}
+  alloc=Object.fromEntries(ATTRS.map(a=>[a,0]));
+  renderSetup();
+}
+initSfx();
+boot();
+</script>
+</body>
+</html>
